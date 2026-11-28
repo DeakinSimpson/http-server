@@ -64,6 +64,17 @@ namespace http_server
         }
     }
 
+    std::filesystem::path WebServer::build_path(std::filesystem::path relative_path)
+    {
+        /* if client is requesting root server index.html */
+        if (relative_path == "/")
+        {
+            relative_path = relative_path / "index.html";
+        }
+
+        const auto filepath { root_ / relative_path.relative_path() };
+    }
+
 
     std::expected<http::Message, HttpError> WebServer::build_get(
         std::unique_ptr<http::Message> request)
@@ -74,18 +85,8 @@ namespace http_server
             "HTTP/1.1", http::StatusCode::Ok, "OK"
         };
 
-        /* get the filepath */
-        std::filesystem::path target {
-            std::get<http::RequestLine>(request->start_line).target
-        };
-
-        /* if client is requesting root server index.html */
-        if (target == "/")
-        {
-            target = target / "index.html";
-        }
-
-        const auto filepath { root_ / target.relative_path() };
+        const auto filepath { build_path(
+            std::get<http::RequestLine>(request->start_line).target) };
 
         /* check that the filepath exists */
         if (!std::filesystem::exists(filepath))
