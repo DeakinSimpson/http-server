@@ -15,7 +15,8 @@ add_executable(http_server
         src/Connection.cpp
         include/Connection.hpp
         src/HTTP.cpp
-        include/HTTP.hpp)
+        include/HTTP.hpp
+        include/WebServerUtils.hpp)
 
 include_directories(http_server PRIVATE include)
 
