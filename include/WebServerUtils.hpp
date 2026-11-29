@@ -74,4 +74,42 @@ namespace http_server
 
         return out;
     }
+
+    static std::expected<http::Message, HttpError> build_get(
+    std::unique_ptr<http::Message> request, const std::filesystem::path& root)
+    {
+        /* create response start_line */
+        http::Message response {};
+        response.start_line = http::StatusLine{
+            "HTTP/1.1", http::StatusCode::Ok, "OK"
+        };
+
+        const auto filepath { build_relative_path(root,
+            std::get<http::RequestLine>(request->start_line).target) };
+
+        /* check that the filepath exists */
+        if (!std::filesystem::exists(filepath))
+        {
+            return http_error(http::StatusCode::Not_Found,
+                std::format("{} not found", filepath.string()));
+        }
+
+        /* read file */
+        std::ifstream file{filepath, std::ios::binary};
+
+        /* check that the file is open */
+        if (!file.good())
+        {
+            return http_error(http::StatusCode::Not_Found, "cannot open file");
+        }
+
+        auto length { std::filesystem::file_size(filepath) };
+        std::vector<std::byte> bytes(length);
+        file.read(  reinterpret_cast<char*>(bytes.data()),
+                    static_cast<long>(length));
+
+        response.body = std::move(bytes);
+
+        return response;
+    }
 }

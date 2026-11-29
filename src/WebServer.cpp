@@ -66,44 +66,6 @@ namespace http_server
         }
     }
 
-    std::expected<http::Message, HttpError> WebServer::build_get(
-        std::unique_ptr<http::Message> request)
-    {
-        /* create response start_line */
-        http::Message response {};
-        response.start_line = http::StatusLine{
-            "HTTP/1.1", http::StatusCode::Ok, "OK"
-        };
-
-        const auto filepath { build_relative_path(root_,
-            std::get<http::RequestLine>(request->start_line).target) };
-
-        /* check that the filepath exists */
-        if (!std::filesystem::exists(filepath))
-        {
-            return http_error(http::StatusCode::Not_Found,
-                std::format("{} not found", filepath.string()));
-        }
-
-        /* read file */
-        std::ifstream file{filepath, std::ios::binary};
-
-        /* check that the file is open */
-        if (!file.good())
-        {
-            return http_error(http::StatusCode::Not_Found, "cannot open file");
-        }
-
-        auto length { std::filesystem::file_size(filepath) };
-        std::vector<std::byte> bytes(length);
-        file.read(  reinterpret_cast<char*>(bytes.data()),
-                    static_cast<long>(length));
-
-        response.body = std::move(bytes);
-
-        return response;
-    }
-
     /**
      * this function will take in a request then create a response or drop it
      * based on its contents.
@@ -122,7 +84,7 @@ namespace http_server
         switch (method)
         {
         case http::Method::GET:
-            response = build_get(std::move(request));
+            response = build_get(std::move(request), root_);
             break;
         default:
             response = http_error(

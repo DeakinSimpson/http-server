@@ -24,8 +24,5 @@ namespace http_server
         void process_request(std::unique_ptr<http::Message> request);
     private:
         void send(const http::Message& message);
-        std::expected<http::Message, HttpError> build_get(
-            std::unique_ptr<http::Message> request);
-        std::filesystem::path build_path(std::filesystem::path relative_path);
     };
 }
