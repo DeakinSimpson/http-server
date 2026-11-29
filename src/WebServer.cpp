@@ -133,38 +133,6 @@ namespace http_server
     }
 
     /**
-     * Takes int message and returns the serialized string
-     *
-     * @param message the message to be converted to a string
-     * @return the string version of the message
-     */
-    std::string serialize(const http::Message& message)
-    {
-        const auto& line { std::get<http::StatusLine>(message.start_line) };
-        auto [code, detail] { http::get_status_code(line.status_code) };
-
-        /* create status line */
-        std::string out { std::format("{} {} {}\r\n", line.version, code, detail) };
-
-        /* add field lines */
-        for (const auto& [name, value] : message.field_lines)
-        {
-            out += std::format("{}: {}\r\n", name, value);
-        }
-
-        /* add length and connection close */
-        out += std::format(
-            "Content-Length: {}\r\nConnection: close\r\n\r\n",
-            message.body.size());
-
-        /* convert std::vector<std::byte> to char* */
-        out.append(reinterpret_cast<const char*>(
-            message.body.data()), message.body.size());
-
-        return out;
-    }
-
-    /**
      * gets the message and serializes it to a std::string
      *
      * @param message the message to be sent to the client
