@@ -30,28 +30,20 @@ namespace http_server
         {
             /* skip the leading white spaces */
             while (i < bytes && std::isspace(buffer[i]))
-            {
                 ++i;
-            }
 
             /* cache start of the string_view */
             const auto start { i };
 
             /* get the index up until whitespace */
             while (i < bytes && !std::isspace(buffer[i]))
-            {
                 ++i;
-            }
 
             /* this removes blank being pushed at end */
             if (start < i)
             {
                 const auto string { buffer.substr(start, i - start) };
-
-                if (!string.empty())
-                {
-                    result.push_back(std::move(string));
-                }
+                if (!string.empty()) { result.push_back(std::move(string)); }
             }
         }
 
