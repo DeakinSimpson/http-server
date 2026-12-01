@@ -72,7 +72,8 @@ namespace tests
 
         const TestCase test_cases[]
         {
-            {{"GET / HTTP/1.1", 14}, {"GET", "/", "HTTP/1.1"}}
+            {{"GET / HTTP/1.1", 14}, {"GET", "/", "HTTP/1.1"}},
+            {{"     GET      /     HTTP/1.1   ", 42}, {"GET", "/", "HTTP/1.1"}},
         };
 
         for (const auto& [input, expected] : test_cases)

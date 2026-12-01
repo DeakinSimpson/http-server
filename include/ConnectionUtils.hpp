@@ -46,7 +46,12 @@ namespace http_server
             /* this removes blank being pushed at end */
             if (start < i)
             {
-                result.push_back(buffer.substr(start, i - start));
+                const auto string { buffer.substr(start, i - start) };
+
+                if (!string.empty())
+                {
+                    result.push_back(std::move(string));
+                }
             }
         }
 
