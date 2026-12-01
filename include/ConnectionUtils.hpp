@@ -3,8 +3,10 @@
 //
 
 #pragma once
+#include <expected>
 #include <optional>
 
+#include "ErrorHandle.hpp"
 #include "HTTP.hpp"
 
 namespace http_server
@@ -60,7 +62,7 @@ namespace http_server
      * @param method_sv string_view of the input method
      * @return http::Method associated with method_sv
      */
-    static constexpr std::optional<http::Method> parse_method(
+    static constexpr std::expected<http::Method, HttpError> parse_method(
         const std::string_view method_sv)
     {
         if (method_sv == "GET")     return http::Method::GET;
@@ -72,6 +74,6 @@ namespace http_server
         if (method_sv == "OPTIONS") return http::Method::OPTIONS;
         if (method_sv == "TRACE")   return http::Method::TRACE;
 
-        return std::nullopt;
+        return http_error(http::StatusCode::Bad_Request, "malformed headers");
     }
 }

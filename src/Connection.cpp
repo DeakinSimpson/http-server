@@ -125,7 +125,7 @@ namespace http_server
         /* was the method given a valid method? */
         if (!method.has_value())
         {
-            return http_error(http::StatusCode::Not_Implemented, "Unknown Method");
+            return std::unexpected(method.error());
         }
 
         /* return the http::RequestLine */
