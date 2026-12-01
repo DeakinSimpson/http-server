@@ -38,3 +38,13 @@ FetchContent_Declare(
 set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(googletest)
+
+add_executable(engine_test
+        tests/ConnectionUtilsTest.cpp
+
+)
+target_include_directories(engine_test PRIVATE include)
+target_link_libraries(engine_test gtest_main)
+
+enable_testing()
+include(GoogleTest)
