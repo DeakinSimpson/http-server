@@ -17,9 +17,7 @@ namespace http_server
      * vector.
      *
      * @param buffer the buffer the elements will be read from
-     * @param delimiter what char will be used to split the elements
      * @param bytes number of bytes until end of line
-     * @param no_white_space how many word from 0 index that CANNOT have white spaces
      * @return a vector of elements retrieved from the line
      */
     static std::vector<std::string_view> get_buffer_elements(
