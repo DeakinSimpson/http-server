@@ -52,7 +52,8 @@ namespace http_server
     static std::string serialize(const http::Message& message)
     {
         const auto& line { std::get<http::StatusLine>(message.start_line) };
-        auto [code, detail] { http::get_status_code(line.status_code) };
+        const auto code { http::code(line.status_code) };
+        const auto detail { http::reason_phrase(line.status_code) };
 
         /* create status line */
         std::string out { std::format("{} {} {}\r\n", line.version, code, detail) };

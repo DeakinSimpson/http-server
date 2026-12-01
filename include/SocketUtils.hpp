@@ -420,7 +420,8 @@ namespace http_server
     inline http::Message error_response(const HttpError& error)
     {
         std::cerr << "http error: " << error.detail << std::endl;
-        auto [code, detail] { http::get_status_code(error.status) };
+        const auto code { http::code(error.status) };
+        const auto detail { error.detail };
         const std::string json_body {
             std::format(R"({{"status":{},"error":"{}"}})", code, detail)
         };

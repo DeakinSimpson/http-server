@@ -41,6 +41,8 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(engine_test
         tests/ConnectionUtilsTest.cpp
+        tests/ConnectionTest.cpp
+        include/Buffer.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)
