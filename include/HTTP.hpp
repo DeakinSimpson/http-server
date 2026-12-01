@@ -22,13 +22,6 @@ namespace http_server::http
         TRACE,
     };
 
-    struct RequestLine /* for client requests */
-    {
-        Method              method;     /* http request method */
-        std::string         target;     /* path to URI */
-        std::string         version;    /* clients http version */
-    };
-
     /**
      * Not all of these (in fact very few) will be implemented,
      * however they are all here for fast, future implementation.
@@ -159,19 +152,33 @@ namespace http_server::http
         return "Unknown";
     }
 
+    struct RequestLine /* for client requests */
+    {
+            Method              method;     /* http request method */
+            std::string         target;     /* path to URI */
+            std::string         version;    /* clients http version */
+    };
+
     struct StatusLine /* for server responses */
     {
-        std::string version;
-        StatusCode status_code;
-        std::string reason_phrase;
+        std::string     version;
+        StatusCode      status_code;
+        std::string     reason_phrase;
     };
 
-    struct Message
+    using FieldLines = std::vector<std::pair<std::string, std::string>>;
+
+    struct Request
     {
-        std::variant<RequestLine, StatusLine> start_line;
-        /* allows for no copying when reading the headers */
-        std::vector<std::pair<std::string, std::string>> field_lines;
-        std::vector<std::byte> body;
+        RequestLine             request_line;
+        FieldLines              field_lines;
+        std::vector<std::byte>  body;
     };
 
+    struct Response
+    {
+        StatusLine              status_line;
+        FieldLines              field_lines;
+        std::vector<std::byte>  body;
+    };
 }

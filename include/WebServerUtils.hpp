@@ -49,14 +49,15 @@ namespace http_server
      * @param message the message to be converted to a string
      * @return the string version of the message
      */
-    static std::string serialize(const http::Message& message)
+    static std::string serialize(const http::Response& message)
     {
-        const auto& line { std::get<http::StatusLine>(message.start_line) };
-        const auto code { http::code(line.status_code) };
-        const auto detail { http::reason_phrase(line.status_code) };
+        const auto code { http::code(message.status_line.status_code) };
+        const auto detail { http::reason_phrase(message.status_line.status_code) };
 
         /* create status line */
-        std::string out { std::format("{} {} {}\r\n", line.version, code, detail) };
+        std::string out {
+            std::format("{} {} {}\r\n", message.status_line.version, code, detail)
+        };
 
         /* add field lines */
         for (const auto& [name, value] : message.field_lines)
@@ -76,17 +77,18 @@ namespace http_server
         return out;
     }
 
-    static std::expected<http::Message, HttpError> build_get(
-    std::unique_ptr<http::Message> request, const std::filesystem::path& root)
+    static std::expected<http::Response, HttpError> build_get(
+    std::unique_ptr<http::Request> request, const std::filesystem::path& root)
     {
         /* create response start_line */
-        http::Message response {};
-        response.start_line = http::StatusLine{
+        http::Response response {};
+        response.status_line = http::StatusLine{
             "HTTP/1.1", http::StatusCode::Ok, "OK"
         };
 
-        const auto filepath { build_relative_path(root,
-            std::get<http::RequestLine>(request->start_line).target) };
+        const auto filepath {
+            build_relative_path(root, request->request_line.target)
+        };
 
         /* check that the filepath exists */
         if (!std::filesystem::exists(filepath))

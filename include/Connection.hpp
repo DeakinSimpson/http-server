@@ -36,7 +36,7 @@ namespace http_server
         void accept(const Socket& socket);
         void print_client_socket() const;
         void close() const;
-        std::expected<std::unique_ptr<http::Message>, RequestError> get_request();
+        std::expected<std::unique_ptr<http::Request>, RequestError> get_request();
         void write(char* buffer, std::size_t buffer_size) const;
 
     private:

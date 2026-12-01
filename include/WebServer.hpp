@@ -21,8 +21,8 @@ namespace http_server
         {  }
 
         void start();
-        void process_request(std::unique_ptr<http::Message> request);
+        void process_request(std::unique_ptr<http::Request> request);
     private:
-        void send(const http::Message& message);
+        void send(const http::Response& message);
     };
 }

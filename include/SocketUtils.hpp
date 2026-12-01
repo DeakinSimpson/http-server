@@ -417,7 +417,7 @@ namespace http_server
         return static_cast<ssize_t>(num_bytes);
     }
 
-    inline http::Message error_response(const HttpError& error)
+    inline http::Response error_response(const HttpError& error)
     {
         std::cerr << "http error: " << error.detail << std::endl;
         const auto code { http::code(error.status) };
@@ -426,8 +426,8 @@ namespace http_server
             std::format(R"({{"status":{},"error":"{}"}})", code, detail)
         };
 
-        http::Message message {};
-        message.start_line = http::StatusLine{ "HTTP/1.1", error.status, detail };
+        http::Response message {};
+        message.status_line = http::StatusLine{ "HTTP/1.1", error.status, detail };
         message.field_lines = { {"Content-Type", "application/json"} };
 
         /* move the json body to the message body */

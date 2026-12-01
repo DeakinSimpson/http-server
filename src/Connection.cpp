@@ -203,7 +203,7 @@ namespace http_server
      *
      * @return a pointer to an optional message
      */
-    std::expected<std::unique_ptr<http::Message>, RequestError>
+    std::expected<std::unique_ptr<http::Request>, RequestError>
     Connection::get_request()
     {
         const auto request_line { get_request_line() };
@@ -218,13 +218,13 @@ namespace http_server
             return std::unexpected(fields.error());
         }
 
-        http::Message message;
-        message.start_line = std::move(*request_line);
+        http::Request message;
+        message.request_line = std::move(*request_line);
         message.field_lines = std::move(*fields);
 
         /* TODO: add body reading */
 
-        return std::make_unique<http::Message>(std::move(message));
+        return std::make_unique<http::Request>(std::move(message));
     }
 
     void Connection::write(char* buffer, const std::size_t buffer_size) const

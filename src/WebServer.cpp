@@ -72,16 +72,11 @@ namespace http_server
      *
      * @param request the request to be processed
      */
-    void WebServer::process_request(std::unique_ptr<http::Message> request)
+    void WebServer::process_request(std::unique_ptr<http::Request> request)
     {
-        /* get the method and build response based on method */
-        const http::Method method {
-            std::get<http::RequestLine>(request->start_line).method
-        };
-
         /* get the response */
-        std::expected<http::Message, HttpError> response;
-        switch (method)
+        std::expected<http::Response, HttpError> response;
+        switch (request->request_line.method)
         {
         case http::Method::GET:
             response = build_get(std::move(request), root_);
@@ -99,7 +94,7 @@ namespace http_server
      *
      * @param message the message to be sent to the client
      */
-    void WebServer::send(const http::Message& message)
+    void WebServer::send(const http::Response& message)
     {
         auto bytes { serialize(message) };
         connection_.write(bytes.data(), bytes.size());
