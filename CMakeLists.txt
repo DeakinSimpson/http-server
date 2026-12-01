@@ -27,3 +27,14 @@ target_compile_options(http_server PRIVATE
         -Wextra
         -Wpedantic
 )
+
+include(FetchContent)
+FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+)
+
+# ignore googles own testing
+set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(googletest)
