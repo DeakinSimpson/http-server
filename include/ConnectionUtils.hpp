@@ -74,6 +74,6 @@ namespace http_server
         if (method_sv == "OPTIONS") return http::Method::OPTIONS;
         if (method_sv == "TRACE")   return http::Method::TRACE;
 
-        return http_error(http::StatusCode::Bad_Request, "malformed headers");
+        return http_error(http::StatusCode::Bad_Request, "malformed header");
     }
 }

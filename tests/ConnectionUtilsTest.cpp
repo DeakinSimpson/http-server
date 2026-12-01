@@ -36,5 +36,24 @@ namespace tests
         }
     }
 
+    TEST(parse_method, unexpected_form_malformed_method)
+    {
+        constexpr std::string_view test_cases[]
+        {
+            " GET",
+            "GETX",
+            "",
+            "BAD",
+            " ",
+            "get",
+        };
 
+        for (const auto& test_case : test_cases)
+        {
+            const auto result { http_server::parse_method(test_case).error() };
+
+            EXPECT_EQ(result.status, http_server::http::StatusCode::Bad_Request);
+            EXPECT_EQ(result.detail, "malformed header");
+        }
+    }
 } // tests
