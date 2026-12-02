@@ -5,10 +5,11 @@
 #include "../include/WebServer.hpp"
 
 #include "HTTP.hpp"
-#include <format>
 #include <fstream>
 #include <sstream>
-
+#include <expected>
+#include <variant>
+#include "Connection.hpp"
 #include "WebServerUtils.hpp"
 
 namespace http_server
@@ -34,13 +35,14 @@ namespace http_server
             try
             {
                 connection_.print_client_socket();
-                auto request { connection_.get_request() };
+                auto request { get_request(connection_) };
 
                 if (request.has_value())
                 {
                     process_request(std::move(request.value()));
                 }
-                else if (const auto* http = std::get_if<HttpError>(&request.error()))
+                else if (const auto* http = std::get_if<http::HttpError>(
+                    &request.error()))
                 {
                     send(error_response(*http));
                 }
@@ -75,7 +77,7 @@ namespace http_server
     void WebServer::process_request(std::unique_ptr<http::Request> request)
     {
         /* get the response */
-        std::expected<http::Response, HttpError> response;
+        std::expected<http::Response, http::HttpError> response;
         switch (request->request_line.method)
         {
         case http::Method::GET:

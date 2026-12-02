@@ -3,10 +3,12 @@
 //
 
 #pragma once
+#include <expected>
+#include <iostream>
 #include <string>
 #include <unordered_map>
-#include <variant>
 #include <vector>
+#include "ErrorHandle.hpp"
 
 namespace http_server::http
 {
@@ -152,6 +154,55 @@ namespace http_server::http
         return "Unknown";
     }
 
+    enum class ConnectionError
+    {
+        Closed,
+        ReadError,
+    };
+
+    struct HttpError
+    {
+        StatusCode    status;
+        std::string         detail;
+    };
+
+    inline std::unexpected<HttpError> http_error(StatusCode status,
+        std::string detail = {})
+    {
+        return std::unexpected(HttpError{ status, std::move(detail) });
+    }
+
+    using RequestError = std::variant<ConnectionError, HttpError>;
+
+    template <typename F, typename... Args>
+    static auto system_error_handle(F&& func,
+        const std::string& error_msg, Args&&... args)
+    {
+        /**
+         * i was getting some really wiered errors, so i needed to use
+         * std::invoke to call the function, none of the errors actually
+         * caused runtime or compiletime errors but clang did not like it
+         */
+        const auto status {
+            std::invoke(std::forward<F>(func),
+            std::forward<Args>(args)...)
+        };
+
+        if (status == -1)
+        {
+            const int error_code { errno };
+            std::cerr << error_msg << ": " << strerror(error_code) << '\n';
+
+            throw std::system_error(
+                error_code,
+                std::generic_category(),
+                error_msg
+            );
+        }
+
+        return status;
+    }
+
     struct RequestLine /* for client requests */
     {
             Method              method;     /* http request method */
@@ -166,7 +217,8 @@ namespace http_server::http
         std::string     reason_phrase;
     };
 
-    using FieldLines = std::vector<std::pair<std::string, std::string>>;
+    using Field = std::pair<std::string_view, std::string_view>;
+    using FieldLines = std::vector<Field>;
 
     struct Request
     {
@@ -181,4 +233,129 @@ namespace http_server::http
         FieldLines              field_lines;
         std::vector<std::byte>  body;
     };
+
+    /**
+     * this function reads buffer, then splits the string_view into sub
+     * string_view's that are deliminated by delimiter and returns them as a
+     * vector.
+     *
+     * @param buffer the buffer the elements will be read from
+     * @param bytes number of bytes until end of line
+     * @return a vector of elements retrieved from the line
+     */
+    static std::vector<std::string_view> get_buffer_elements(
+        std::string_view buffer, const std::size_t bytes)
+    {
+        std::size_t i { 0 };
+        std::vector<std::string_view> result;
+
+        while (i < bytes)
+        {
+            /* skip the leading white spaces */
+            while (i < bytes && std::isspace(buffer[i]))
+                ++i;
+
+            /* cache start of the string_view */
+            const auto start { i };
+
+            /* get the index up until whitespace */
+            while (i < bytes && !std::isspace(buffer[i]))
+                ++i;
+
+            /* this removes blank being pushed at end */
+            if (start < i)
+            {
+                const auto string { buffer.substr(start, i - start) };
+                if (!string.empty()) { result.push_back(std::move(string)); }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Converts a string_view of the Method, from the buffer, and converts it
+     * to the corresponding enum.
+     *
+     * @param method_sv string_view of the input method
+     * @return http::Method associated with method_sv
+     */
+    static constexpr std::expected<Method, HttpError> parse_method(
+        const std::string_view method_sv)
+    {
+        if (method_sv == "GET")     return Method::GET;
+        if (method_sv == "HEAD")    return Method::HEAD;
+        if (method_sv == "POST")    return Method::POST;
+        if (method_sv == "PUT")     return Method::PUT;
+        if (method_sv == "DELETE")  return Method::DELETE;
+        if (method_sv == "CONNECT") return Method::CONNECT;
+        if (method_sv == "OPTIONS") return Method::OPTIONS;
+        if (method_sv == "TRACE")   return Method::TRACE;
+
+        return http_error(http::StatusCode::Bad_Request, "malformed header");
+    }
+
+    static std::expected<RequestLine, HttpError> parse_request_line(
+        const std::string_view line)
+    {
+        const auto elements { get_buffer_elements(line, line.size()) };
+
+        /* if request line has more then 3 elements, drop */
+        if (elements.size() != 3)
+        {
+            return http_error(http::StatusCode::Bad_Request, "malformed headers");
+        }
+
+        /* get the method from the first element */
+        const auto method { parse_method(elements[0]) };
+
+        /* was the method given a valid method? */
+        if (!method.has_value())
+        {
+            return std::unexpected(method.error());
+        }
+
+        /* return the http::RequestLine */
+        return http::RequestLine {
+            method.value(),
+            std::string(elements[1]),
+            std::string(elements[2])
+        };
+    }
+
+    static std::expected<Field, HttpError> parse_field_line(
+        const std::string_view line)
+    {
+        const auto colon { line.find(':') };
+
+        /* if unable to find colon, or no field-name */
+        if (colon == std::string_view::npos || colon == 0)
+        {
+            return http_error(StatusCode::Bad_Request, "malformed header");
+        }
+
+        /* get the field-name (everything before colon) */
+        std::string_view field_name { line.substr(0, colon) };
+
+        /* if field_name contains whitespaces, error */
+        if (field_name.find_first_of(" \t") != std::string_view::npos)
+        {
+            return http_error(StatusCode::Bad_Request, "malformed header");
+        }
+
+        /* get value after the name */
+        std::string_view value { line.substr(colon + 1) };
+
+        /* find first character that is not whitespace */
+        const auto first { value.find_first_not_of(" \t") };
+
+        /* find the last character that is not a whitespace */
+        const auto last  { value.find_last_not_of(" \t") };
+
+        /* if the first value is end of string, return empty */
+        value = (first == std::string_view::npos) ? std::string_view{}
+            : value.substr(first, last - first + 1);
+
+        return std::make_pair(field_name, value);
+    }
 }

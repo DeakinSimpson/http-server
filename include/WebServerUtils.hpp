@@ -19,7 +19,7 @@ namespace http_server
         return root / relative_path.relative_path();
     }
 
-    static std::expected<std::vector<std::byte>, ConnectionError>
+    static std::expected<std::vector<std::byte>, http::ConnectionError>
     read_file_bytes(std::filesystem::path file_path)
     {
         /* read file */
@@ -27,7 +27,7 @@ namespace http_server
 
         if (!file.good())
         {
-            return std::unexpected(ConnectionError::ReadError);
+            return std::unexpected(http::ConnectionError::ReadError);
         }
 
         /* get the length of file */
@@ -77,7 +77,7 @@ namespace http_server
         return out;
     }
 
-    static std::expected<http::Response, HttpError> build_get(
+    static std::expected<http::Response, http::HttpError> build_get(
     std::unique_ptr<http::Request> request, const std::filesystem::path& root)
     {
         /* create response start_line */
@@ -114,5 +114,44 @@ namespace http_server
         response.body = std::move(bytes);
 
         return response;
+    }
+
+    static std::expected<std::unique_ptr<http::Request>, http::RequestError>
+    get_request(Connection& connection)
+    {
+        Buffer buffer;
+
+        /* read in request_line */
+        const auto line_num_bytes { connection.read_line(buffer) };
+        if (!line_num_bytes) { return std::unexpected(line_num_bytes.error()); }
+
+        /* parse the request line */
+        auto request_line { http::parse_request_line(
+                std::string_view(buffer.data(), *line_num_bytes))
+        };
+
+        /* read each field line */
+        http::FieldLines field_lines;
+        while (true)
+        {
+            const auto field_num_bytes { connection.read_line(buffer) };
+            if (!field_num_bytes) { return std::unexpected(field_num_bytes.error()); }
+
+            if (*field_num_bytes == 0) break; /* end of headers */
+
+            const auto field_line { http::parse_field_line(
+                std::string_view(buffer.data(), *field_num_bytes)) };
+
+            if (!field_line) { return std::unexpected(field_line.error()); }
+
+            field_lines.emplace_back(*field_line);
+        }
+
+        /* build request and return */
+        http::Request request;
+        request.request_line = std::move(*request_line);
+        request.field_lines = std::move(field_lines);
+
+        return std::make_unique<http::Request>(std::move(request));
     }
 }

@@ -14,6 +14,7 @@
 
 #include "Debug.hpp"
 #include "ErrorHandle.hpp"
+#include "HTTP.hpp"
 
 namespace http_server
 {
@@ -22,13 +23,15 @@ namespace http_server
     static constexpr int MAX_LINE { 8192 }; /* 8kb */
     static constexpr int BUFFER_SIZE { 32768 }; /* this is to match nginx */
 
+    using Buffer = std::array<char, BUFFER_SIZE>;
+
     /* struct that represents a fd */
     struct IOData
     {
         int                             file_descriptor     {};
         int                             unread_bytes_count  {};
         char*                           next_byte           {};
-        std::array<char, BUFFER_SIZE>   buffer              {};
+        Buffer                          buffer              {};
     };
 
     /**
@@ -52,7 +55,7 @@ namespace http_server
      * @param n the number of bytes that will be read from the fd buffer
      * @return the number of bytes read (-1 if read error)
      */
-    static std::expected<std::size_t, ConnectionError> io_read(IOData& data, char* user_buffer, size_t n)
+    static std::expected<std::size_t, http::ConnectionError> io_read(IOData& data, char* user_buffer, size_t n)
     {
         while (data.unread_bytes_count <= 0) /* fill the buffer */
         {
@@ -67,12 +70,12 @@ namespace http_server
                     std::cerr << "buffer read error: " << strerror(error_code)
                         << std::endl;
 
-                    return std::unexpected(ConnectionError::ReadError);
+                    return std::unexpected(http::ConnectionError::ReadError);
                 }
             }
             else if (data.unread_bytes_count == 0) /* EOF */
             {
-                return std::unexpected(ConnectionError::Closed);
+                return std::unexpected(http::ConnectionError::Closed);
             }
             else
             {
@@ -102,12 +105,12 @@ namespace http_server
      * @param max_length the max length the line can be
      * @return the number of bytes in the line
      */
-    static std::expected<std::size_t, ConnectionError>
+    static std::expected<std::size_t, http::ConnectionError>
     io_readline(IOData& data, char* user_buffer, size_t max_length)
     {
 
         size_t                                          i;
-        std::expected<std::size_t, ConnectionError>     read_count;
+        std::expected<std::size_t, http::ConnectionError>     read_count;
         char                                            c;
 
         /* read 1 byte at a time until max_length bytes read, EOF or \n */
@@ -123,11 +126,11 @@ namespace http_server
                     break;
                 }
             }
-            else if (read_count.error() == ConnectionError::Closed)
+            else if (read_count.error() == http::ConnectionError::Closed)
             {
                 if (i == 1)
                 {
-                    return std::unexpected(ConnectionError::Closed); /* EOF no data read */
+                    return std::unexpected(http::ConnectionError::Closed); /* EOF no data read */
                 }
                 break; /* EOF > 0 bytes read */
             }
@@ -180,7 +183,7 @@ namespace http_server
         char*               service,                size_t service_length,
         int                 flags)
     {
-        system_error_handle(getnameinfo, "getnameinfo failed",
+        http::system_error_handle(getnameinfo, "getnameinfo failed",
             socket_address, socket_address_length, host, host_length, service,
             service_length, flags);
     }
@@ -214,7 +217,7 @@ namespace http_server
     static void setsockopt_safe(int socket, int level, int option_name,
                                 const void *option_value, socklen_t option_len)
     {
-        system_error_handle(setsockopt, "setsockopt failed",
+        http::system_error_handle(setsockopt, "setsockopt failed",
             socket, level, option_name, option_value, option_len);
     }
 
@@ -325,7 +328,7 @@ namespace http_server
             /* create socket descriptor */
             try
             {
-                listen_fd = system_error_handle(
+                listen_fd = http::system_error_handle(
                     &socket,
                     "socket failed",
                     address->ai_family,
@@ -417,7 +420,7 @@ namespace http_server
         return static_cast<ssize_t>(num_bytes);
     }
 
-    inline http::Response error_response(const HttpError& error)
+    inline http::Response error_response(const http::HttpError& error)
     {
         std::cerr << "http error: " << error.detail << std::endl;
         const auto code { http::code(error.status) };
