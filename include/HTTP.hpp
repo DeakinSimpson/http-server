@@ -19,7 +19,7 @@ namespace http_server
      * @param bytes number of bytes until end of line
      * @return a vector of elements retrieved from the line
      */
-    static std::vector<std::string_view> get_buffer_elements(
+    inline std::vector<std::string_view> get_buffer_elements(
         std::string_view buffer, const std::size_t bytes)
     {
         std::size_t i { 0 };
@@ -214,7 +214,7 @@ namespace http
     using RequestError = std::variant<ConnectionError, HttpError>;
 
     template <typename F, typename... Args>
-    static auto system_error_handle(F&& func,
+    auto system_error_handle(F&& func,
         const std::string& error_msg, Args&&... args)
     {
         /**
@@ -280,7 +280,7 @@ namespace http
      * @param method_sv string_view of the input method
      * @return http::Method associated with method_sv
      */
-    static constexpr std::expected<Method, HttpError> parse_method(
+    constexpr std::expected<Method, HttpError> parse_method(
         const std::string_view method_sv)
     {
         if (method_sv == "GET")     return Method::GET;
@@ -295,7 +295,7 @@ namespace http
         return http_error(http::StatusCode::Bad_Request, "malformed header");
     }
 
-    static std::expected<RequestLine, HttpError> parse_request_line(
+    inline std::expected<RequestLine, HttpError> parse_request_line(
         const std::string_view line)
     {
         const auto elements { get_buffer_elements(line, line.size()) };
@@ -323,7 +323,7 @@ namespace http
         };
     }
 
-    static std::expected<Field, HttpError> parse_field_line(
+    inline std::expected<Field, HttpError> parse_field_line(
         const std::string_view line)
     {
         const auto colon { line.find(':') };
