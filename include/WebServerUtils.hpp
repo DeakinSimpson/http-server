@@ -133,6 +133,7 @@ namespace http_server
         auto request_line { http::parse_request_line(
                 std::string_view(buffer.data(), *line_num_bytes))
         };
+        if (!request_line) { return std::unexpected(request_line.error()); }
 
         /* read each field line */
         http::FieldLines field_lines;
