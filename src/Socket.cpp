@@ -10,7 +10,7 @@ namespace http_server
 {
     void Socket::check_fd_succeeded() const
     {
-        if (file_descriptor_ == -1)
+        if (file_descriptor_.file_descriptor_ == -1)
         {
             throw std::runtime_error("File Descriptor failed");
         }

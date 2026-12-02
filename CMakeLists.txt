@@ -16,6 +16,7 @@ add_executable(http_server
         src/HTTP.cpp
         include/HTTP.hpp
         include/WebServerUtils.hpp
+        src/FileDescriptor.cpp
 )
 
 include_directories(http_server PRIVATE include)
@@ -40,6 +41,7 @@ FetchContent_MakeAvailable(googletest)
 add_executable(engine_test
         tests/ConnectionTest.cpp
         tests/HTTPTest.cpp
+        include/FileDescriptor.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)

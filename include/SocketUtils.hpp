@@ -7,140 +7,14 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <algorithm>
-#include <array>
 #include <cerrno>
 #include <cstring>
 #include <expected>
 #include "HTTP.hpp"
+#include "FileDescriptor.hpp"
 
 namespace http_server
 {
-    /* default variables */
-    static constexpr int BACKLOG_SIZE { 1024 };
-    static constexpr int MAX_LINE { 8192 }; /* 8kb */
-    static constexpr int BUFFER_SIZE { 32768 }; /* this is to match nginx */
-
-    using Buffer = std::array<char, BUFFER_SIZE>;
-
-    /* struct that represents a fd */
-    struct IOData
-    {
-        int                             file_descriptor     {};
-        int                             unread_bytes_count  {};
-        char*                           next_byte           {};
-        Buffer                          buffer              {};
-    };
-
-    /**
-     * this function inits the fd for reading, sets the data to default.
-     *
-     * @param data where the data structure the fd will be linked to
-     * @param file_descriptor the file descriptor that will be read from
-     */
-    inline void io_init(IOData& data, const int file_descriptor)
-    {
-        data.file_descriptor = file_descriptor;
-        data.unread_bytes_count = 0;
-        data.next_byte = data.buffer.data(); /* next_byte start of buffer */
-    }
-
-    /**
-     * reads n bytes from data.file_descriptor to user_buffer
-     *
-     * @param data the data that will be read from
-     * @param user_buffer the buffer that will be written to from the fd
-     * @param n the number of bytes that will be read from the fd buffer
-     * @return the number of bytes read (-1 if read error)
-     */
-    inline std::expected<std::size_t, http::ConnectionError> io_read(IOData& data, char* user_buffer, size_t n)
-    {
-        while (data.unread_bytes_count <= 0) /* fill the buffer */
-        {
-            data.unread_bytes_count = read(data.file_descriptor,
-                data.buffer.data(), data.buffer.size());
-
-            if (data.unread_bytes_count < 0)
-            {
-                const int error_code { errno };
-                if (error_code != EINTR)
-                {
-                    std::cerr << "buffer read error: " << strerror(error_code)
-                        << std::endl;
-
-                    return std::unexpected(http::ConnectionError::ReadError);
-                }
-            }
-            else if (data.unread_bytes_count == 0) /* EOF */
-            {
-                return std::unexpected(http::ConnectionError::Closed);
-            }
-            else
-            {
-                data.next_byte = data.buffer.data();
-            }
-        }
-
-        /* copy data from data buffer to buffer */
-        int bytes_read = std::min(static_cast<int>(n), data.unread_bytes_count);
-        std::memcpy(user_buffer, data.next_byte, bytes_read);
-
-        /* set next byte to end of buffer and decrement the unread bytes */
-        data.next_byte += bytes_read;
-        data.unread_bytes_count -= bytes_read;
-
-        /* return the number of bytes read */
-        return bytes_read;
-    }
-
-    /**
-     * this function will read 1 byte at a time via io_read until it reads \n
-     * this is when it will stop reading and return the number of bytes that
-     * were read.
-     *
-     * @param data the data that will be read
-     * @param user_buffer where the buffer will be written
-     * @param max_length the max length the line can be
-     * @return the number of bytes in the line
-     */
-    inline std::expected<std::size_t, http::ConnectionError>
-    io_readline(IOData& data, char* user_buffer, size_t max_length)
-    {
-
-        size_t                                          i;
-        std::expected<std::size_t, http::ConnectionError>     read_count;
-        char                                            c;
-
-        /* read 1 byte at a time until max_length bytes read, EOF or \n */
-        for (i = 1; i < max_length; ++i)
-        {
-            if ((read_count = io_read(data, &c, 1)) == 1)
-            {
-                *user_buffer++ = c;
-
-                if (c == '\n')
-                {
-                    ++i;
-                    break;
-                }
-            }
-            else if (read_count.error() == http::ConnectionError::Closed)
-            {
-                if (i == 1)
-                {
-                    return std::unexpected(http::ConnectionError::Closed); /* EOF no data read */
-                }
-                break; /* EOF > 0 bytes read */
-            }
-            else
-            {
-                return std::unexpected(read_count.error());
-            }
-        }
-
-        *user_buffer     = 0;
-        return i - 1;
-    }
-
     /**
      * this function trims the \r\n (crlf) from the end of the bugger
      *
@@ -219,19 +93,6 @@ namespace http_server
     }
 
     /**
-     * closes the file descriptor, if it fails, throw runtime error
-     *
-     * @param file_descriptor the file descriptor that will be closed
-     */
-    inline void close_safe(int file_descriptor)
-    {
-        if (close(file_descriptor) != 0)
-        {
-            throw std::runtime_error("Failed to close file descriptor");
-        }
-    }
-
-    /**
      * calls freeaddrinfo and sets the pointer to a nullptr so it is not accessed
      * again later.
      *
@@ -301,13 +162,13 @@ namespace http_server
      * @param port the port that the file descriptor will be listening on
      * @return the file desciptor, -1 if fails
      */
-    inline int open_listen_fd(const char* port)
+    inline FileDescriptor open_listen_fd(const char* port)
     {
-        addrinfo    hints {};
-        addrinfo*   addr_list;
-        addrinfo*   address;
-        int         listen_fd { -1 };
-        int         opt_val { 1 };
+        addrinfo                        hints {};
+        addrinfo*                       addr_list;
+        addrinfo*                       address;
+        std::optional<FileDescriptor>   listen_fd;
+        int                             opt_val { 1 };
 
         /* set the hits to use for getting the address */
         hints.ai_family = AF_UNSPEC;                /* allow IPv4 & IPv6 */
@@ -325,13 +186,13 @@ namespace http_server
             /* create socket descriptor */
             try
             {
-                listen_fd = http::system_error_handle(
+                listen_fd = FileDescriptor{ http::system_error_handle(
                     &socket,
                     "socket failed",
                     address->ai_family,
                     address->ai_socktype,
                     address->ai_protocol
-                );
+                    )};
             }
             catch (const std::system_error& e)
             {
@@ -340,14 +201,14 @@ namespace http_server
             }
 
             /* remove "Adress already in use" error from bind */
-            setsockopt_safe(listen_fd,
+            setsockopt_safe(listen_fd->file_descriptor_,
                 SOL_SOCKET,
                 SO_REUSEADDR,
                 &opt_val,
                 sizeof(int));
 
             /* bind the file descriptor to the address */
-            if (bind_safe(listen_fd, address))
+            if (bind_safe(listen_fd->file_descriptor_, address))
             {
                 /* successfully bind*/
                 print_addrinfo(address);
@@ -355,7 +216,7 @@ namespace http_server
             }
 
             /* if bind fails, close descriptor and try next */
-            close_safe(listen_fd);
+            listen_fd.reset();
         }
 
         /* clean up */
@@ -364,57 +225,17 @@ namespace http_server
         /* no address worked */
         if (!address)
         {
-            return -1;
+            return FileDescriptor{-1};
         }
 
         /* set the port to list, ready to accept connection requests */
-        if (listen(listen_fd, BACKLOG_SIZE) < 0)
+        if (listen(listen_fd->file_descriptor_, BACKLOG_SIZE) < 0)
         {
-            close_safe(listen_fd);
-            return -1;
+            listen_fd.reset();
+            return FileDescriptor{-1};
         }
 
-        return listen_fd;
-    }
-
-    /**
-     *
-     * @param file_descriptor the fd where the bytes will be writen too
-     * @param user_buffer the bytes that will be written to fd
-     * @param num_bytes the number of bytes being written
-     * @return the number of bytes written (negative if error)
-     */
-    inline ssize_t io_write(int file_descriptor, char* user_buffer,
-                         std::size_t num_bytes)
-    {
-        std::size_t remaining_bytes { num_bytes };
-        ssize_t bytes_written {};
-        char* buffer_ptr { user_buffer };
-
-        /* write until no remaining bytes */
-        while (remaining_bytes > 0)
-        {
-            if ((bytes_written =
-                write(file_descriptor, buffer_ptr, remaining_bytes)) <= 0)
-            { /* an error occured while writing */
-
-                /* if sig interrupt, rewrite */
-                if (errno == EINTR)
-                {
-                    return 0;
-                }
-
-                /* otherwise fail */
-                return -1;
-            }
-
-            /* decrement bytes */
-            remaining_bytes -= bytes_written;
-            buffer_ptr += bytes_written;
-        }
-
-        /* return bytes written */
-        return static_cast<ssize_t>(num_bytes);
+        return *listen_fd;
     }
 
     inline http::Response error_response(const http::HttpError& error)

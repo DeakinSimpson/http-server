@@ -7,6 +7,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <functional>
+#include "FileDescriptor.hpp"
 
 namespace http_server
 {
@@ -193,12 +195,6 @@ namespace http
         return "Unknown";
     }
 
-    enum class ConnectionError
-    {
-        Closed,
-        ReadError,
-    };
-
     struct HttpError
     {
         StatusCode    status;
@@ -211,7 +207,7 @@ namespace http
         return std::unexpected(HttpError{ status, std::move(detail) });
     }
 
-    using RequestError = std::variant<ConnectionError, HttpError>;
+    using RequestError = std::variant<FileDescriptorError, HttpError>;
 
     template <typename F, typename... Args>
     auto system_error_handle(F&& func,

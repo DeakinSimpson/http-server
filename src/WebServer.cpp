@@ -99,6 +99,6 @@ namespace http_server
     void WebServer::send(const http::Response& message)
     {
         auto bytes { serialize(message) };
-        connection_.write(bytes.data(), bytes.size());
+        connection_.get_file_descriptor()->write(bytes.data(), bytes.size());
     }
 }

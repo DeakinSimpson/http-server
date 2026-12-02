@@ -4,6 +4,7 @@
 
 #pragma once
 #include <filesystem>
+#include "FileDescriptor.hpp"
 
 namespace http_server
 {
@@ -19,7 +20,7 @@ namespace http_server
         return root / relative_path.relative_path();
     }
 
-    inline std::expected<std::vector<std::byte>, http::ConnectionError>
+    inline std::expected<std::vector<std::byte>, FileDescriptorError>
     read_file_bytes(std::filesystem::path file_path)
     {
         /* read file */
@@ -27,7 +28,7 @@ namespace http_server
 
         if (!file.good())
         {
-            return std::unexpected(http::ConnectionError::ReadError);
+            return std::unexpected(FileDescriptorError::ReadError);
         }
 
         /* get the length of file */
@@ -122,8 +123,11 @@ namespace http_server
         Buffer buffer;
 
         /* read in request_line */
-        const auto line_num_bytes { connection.read_line(buffer) };
+        const auto line_num_bytes {
+            connection.get_file_descriptor()->readline(buffer.data())
+        };
         if (!line_num_bytes) { return std::unexpected(line_num_bytes.error()); }
+        trim_crlf(buffer.data(), *line_num_bytes);
 
         /* parse the request line */
         auto request_line { http::parse_request_line(
@@ -134,8 +138,11 @@ namespace http_server
         http::FieldLines field_lines;
         while (true)
         {
-            const auto field_num_bytes { connection.read_line(buffer) };
+            const auto field_num_bytes {
+                connection.get_file_descriptor()->readline(buffer.data())
+            };
             if (!field_num_bytes) { return std::unexpected(field_num_bytes.error()); }
+            trim_crlf(buffer.data(), *line_num_bytes);
 
             if (*field_num_bytes == 0) break; /* end of headers */
 

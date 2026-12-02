@@ -9,7 +9,7 @@ namespace http_server
 {
     class Socket
     {
-        int file_descriptor_ {};
+        FileDescriptor file_descriptor_;
 
     public:
         Socket(const char* port) : file_descriptor_{open_listen_fd(port) }
@@ -18,7 +18,7 @@ namespace http_server
             check_fd_succeeded();
         }
 
-        [[nodiscard]] int get_file_descriptor() const { return file_descriptor_; }
+        [[nodiscard]] auto get_file_descriptor() const { return file_descriptor_; }
 
     private:
         void check_fd_succeeded() const;

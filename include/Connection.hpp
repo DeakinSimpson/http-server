@@ -6,32 +6,27 @@
 #include <sys/socket.h>
 #include "SocketUtils.hpp"
 #include "Socket.hpp"
+#include "FileDescriptor.hpp"
 #include <memory>
-#include <expected>
 
 namespace http_server
 {
-    struct ConnectionInfo
+    class Connection
     {
         socklen_t                       length                  {};
         sockaddr_storage                address                 {};
         char                            hostname[MAX_LINE]      {};
         char                            port[MAX_LINE]          {};
-        int                             file_descriptor         {};
-        IOData                          buffer_data             {};
-    };
-
-    class Connection
-    {
-        ConnectionInfo client_info_;
+        std::optional<FileDescriptor>   file_descriptor_;
     public:
-        Connection();
+        Connection() = default;
 
         void accept(const Socket& socket);
         void print_client_socket() const;
-        void close() const;
-        void write(char* buffer, std::size_t buffer_size) const;
-        std::expected<std::size_t, http::ConnectionError> read_line(
-            Buffer& output_buffer);
+        void close();
+        auto get_file_descriptor()
+        {
+            return std::make_unique<FileDescriptor>(*file_descriptor_);
+        }
     };
 }
