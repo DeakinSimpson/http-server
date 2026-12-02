@@ -37,7 +37,7 @@ namespace http_server
      * @param data where the data structure the fd will be linked to
      * @param file_descriptor the file descriptor that will be read from
      */
-    static void io_init(IOData& data, const int file_descriptor)
+    inline void io_init(IOData& data, const int file_descriptor)
     {
         data.file_descriptor = file_descriptor;
         data.unread_bytes_count = 0;
@@ -52,7 +52,7 @@ namespace http_server
      * @param n the number of bytes that will be read from the fd buffer
      * @return the number of bytes read (-1 if read error)
      */
-    static std::expected<std::size_t, http::ConnectionError> io_read(IOData& data, char* user_buffer, size_t n)
+    inline std::expected<std::size_t, http::ConnectionError> io_read(IOData& data, char* user_buffer, size_t n)
     {
         while (data.unread_bytes_count <= 0) /* fill the buffer */
         {
@@ -102,7 +102,7 @@ namespace http_server
      * @param max_length the max length the line can be
      * @return the number of bytes in the line
      */
-    static std::expected<std::size_t, http::ConnectionError>
+    inline std::expected<std::size_t, http::ConnectionError>
     io_readline(IOData& data, char* user_buffer, size_t max_length)
     {
 
@@ -148,7 +148,7 @@ namespace http_server
      * @param length the length of the bytes in the buffer
      * @return the new length of bytes in the buffer
      */
-    static std::size_t trim_crlf(char* buffer, size_t length)
+    inline std::size_t trim_crlf(char* buffer, size_t length)
     {
         /* remove /r/n from the end of the http line */
         while (length > 0 && (buffer[length - 1] == '\n'
@@ -173,7 +173,7 @@ namespace http_server
      * @param service_length the max length of the output
      * @param flags any flags that will be set
      */
-    static void getnameinfo_safe(
+    inline void getnameinfo_safe(
         const sockaddr*     socket_address,
         socklen_t           socket_address_length,
         char*               host,                   size_t host_length,
@@ -195,7 +195,7 @@ namespace http_server
      * @param hints any hints that will be used when getting the addrinfo
      * @param result where the result will be stored
      */
-    static void getaddrinfo_safe(const char* host, const char* service,
+    inline void getaddrinfo_safe(const char* host, const char* service,
                                  const addrinfo* hints, addrinfo** result)
     {
         if (const int status = getaddrinfo(host, service, hints, result);
@@ -211,7 +211,7 @@ namespace http_server
     /**
      * this function is a wrapper for setsockopt but handles errors
      */
-    static void setsockopt_safe(int socket, int level, int option_name,
+    inline void setsockopt_safe(int socket, int level, int option_name,
                                 const void *option_value, socklen_t option_len)
     {
         http::system_error_handle(setsockopt, "setsockopt failed",
@@ -223,7 +223,7 @@ namespace http_server
      *
      * @param file_descriptor the file descriptor that will be closed
      */
-    static void close_safe(int file_descriptor)
+    inline void close_safe(int file_descriptor)
     {
         if (close(file_descriptor) != 0)
         {
@@ -237,7 +237,7 @@ namespace http_server
      *
      * @param addr_info the addressinfo that will be freed
      */
-    static void freeaddrinfo_safe(addrinfo* addr_info)
+    inline void freeaddrinfo_safe(addrinfo* addr_info)
     {
         freeaddrinfo(addr_info);
         addr_info = nullptr;
@@ -248,7 +248,7 @@ namespace http_server
      *
      * @param addr_info the addrinfo that will be printed
      */
-    static void print_addrinfo(const addrinfo* addr_info)
+    inline void print_addrinfo(const addrinfo* addr_info)
     {
         char host[NI_MAXHOST];
         char service[NI_MAXSERV];
@@ -271,7 +271,7 @@ namespace http_server
      * @param address the address that will be bound to (the hosts addr)
      * @return true if the bind is successfull
      */
-    static bool bind_safe(int listen_fd, const addrinfo* address)
+    inline bool bind_safe(int listen_fd, const addrinfo* address)
     {
         if (bind(listen_fd, address->ai_addr, address->ai_addrlen) == 0)
         {
@@ -301,7 +301,7 @@ namespace http_server
      * @param port the port that the file descriptor will be listening on
      * @return the file desciptor, -1 if fails
      */
-    static int open_listen_fd(const char* port)
+    inline int open_listen_fd(const char* port)
     {
         addrinfo    hints {};
         addrinfo*   addr_list;
@@ -384,7 +384,7 @@ namespace http_server
      * @param num_bytes the number of bytes being written
      * @return the number of bytes written (negative if error)
      */
-    static ssize_t io_write(int file_descriptor, char* user_buffer,
+    inline ssize_t io_write(int file_descriptor, char* user_buffer,
                          std::size_t num_bytes)
     {
         std::size_t remaining_bytes { num_bytes };
