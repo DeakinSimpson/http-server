@@ -3,8 +3,6 @@
 //
 
 #include <gtest/gtest.h>
-
-#include "ConnectionUtils.hpp"
 #include "HTTP.hpp"
 
 namespace tests
@@ -31,8 +29,8 @@ namespace tests
 
         for (const auto& [input, expected] : test_cases)
         {
-            EXPECT_EQ(http_server::parse_method(input), expected) << "input: "
-                << input;
+            EXPECT_EQ(http_server::http::parse_method(input), expected)
+                << "input: " << input;
         }
     }
 
@@ -50,7 +48,7 @@ namespace tests
 
         for (const auto& test_case : test_cases)
         {
-            const auto result { http_server::parse_method(test_case).error() };
+            const auto result { http_server::http::parse_method(test_case).error() };
 
             EXPECT_EQ(result.status, http_server::http::StatusCode::Bad_Request);
             EXPECT_EQ(result.detail, "malformed header");
