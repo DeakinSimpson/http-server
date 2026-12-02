@@ -18,7 +18,10 @@ namespace http_server
             check_fd_succeeded();
         }
 
-        [[nodiscard]] auto get_file_descriptor() const { return file_descriptor_; }
+        [[nodiscard]] const FileDescriptor& get_file_descriptor() const
+        {
+            return file_descriptor_;
+        }
 
     private:
         void check_fd_succeeded() const;

@@ -162,12 +162,12 @@ namespace http_server
      * @param port the port that the file descriptor will be listening on
      * @return the file desciptor, -1 if fails
      */
-    inline FileDescriptor open_listen_fd(const char* port)
+    inline int open_listen_fd(const char* port)
     {
         addrinfo                        hints {};
         addrinfo*                       addr_list;
         addrinfo*                       address;
-        std::optional<FileDescriptor>   listen_fd;
+        int                             listen_fd;
         int                             opt_val { 1 };
 
         /* set the hits to use for getting the address */
@@ -186,13 +186,13 @@ namespace http_server
             /* create socket descriptor */
             try
             {
-                listen_fd = FileDescriptor{ http::system_error_handle(
+                listen_fd = http::system_error_handle(
                     &socket,
                     "socket failed",
                     address->ai_family,
                     address->ai_socktype,
                     address->ai_protocol
-                    )};
+                    );
             }
             catch (const std::system_error& e)
             {
@@ -201,14 +201,14 @@ namespace http_server
             }
 
             /* remove "Adress already in use" error from bind */
-            setsockopt_safe(listen_fd->file_descriptor_,
+            setsockopt_safe(listen_fd,
                 SOL_SOCKET,
                 SO_REUSEADDR,
                 &opt_val,
                 sizeof(int));
 
             /* bind the file descriptor to the address */
-            if (bind_safe(listen_fd->file_descriptor_, address))
+            if (bind_safe(listen_fd, address))
             {
                 /* successfully bind*/
                 print_addrinfo(address);
@@ -216,7 +216,7 @@ namespace http_server
             }
 
             /* if bind fails, close descriptor and try next */
-            listen_fd.reset();
+            return -1;
         }
 
         /* clean up */
@@ -225,17 +225,16 @@ namespace http_server
         /* no address worked */
         if (!address)
         {
-            return FileDescriptor{-1};
+            return -1;
         }
 
         /* set the port to list, ready to accept connection requests */
-        if (listen(listen_fd->file_descriptor_, BACKLOG_SIZE) < 0)
+        if (listen(listen_fd, BACKLOG_SIZE) < 0)
         {
-            listen_fd.reset();
-            return FileDescriptor{-1};
+            ::close(listen_fd);
         }
 
-        return *listen_fd;
+        return listen_fd;
     }
 
     inline http::Response error_response(const http::HttpError& error)

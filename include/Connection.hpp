@@ -24,9 +24,9 @@ namespace http_server
         void accept(const Socket& socket);
         void print_client_socket() const;
         void close();
-        auto get_file_descriptor()
+        FileDescriptor& get_file_descriptor()
         {
-            return std::make_unique<FileDescriptor>(*file_descriptor_);
+            return *file_descriptor_;
         }
     };
 }

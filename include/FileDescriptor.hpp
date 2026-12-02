@@ -34,13 +34,12 @@ struct FileDescriptor
         next_byte_           = buffer_.data();
     }
 
+    FileDescriptor(const FileDescriptor&) = delete;
+    FileDescriptor& operator=(const FileDescriptor&) = delete;
+
     ~FileDescriptor()
     {
-        if (close(file_descriptor_) != 0)
-        {
-            /* this will terminate the application */
-            throw std::runtime_error("Failed to close file descriptor");
-        }
+        if (file_descriptor_ >= 0) { ::close(file_descriptor_); }
     }
 
     /**
