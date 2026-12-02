@@ -38,8 +38,8 @@ set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(engine_test
-        tests/ConnectionUtilsTest.cpp
         tests/ConnectionTest.cpp
+        tests/HTTPTest.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)

@@ -1,9 +1,9 @@
 //
-// Created by Deakin Simpson on 1/12/2026.
+// Created by Deakin Simpson on 2/12/2026.
 //
 
-#include <gtest/gtest.h>
 #include "HTTP.hpp"
+#include "gtest/gtest.h"
 
 namespace tests
 {
@@ -83,5 +83,4 @@ namespace tests
                 expected);
         }
     }
-
-} // tests
+}
