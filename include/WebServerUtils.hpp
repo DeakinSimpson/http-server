@@ -7,7 +7,7 @@
 
 namespace http_server
 {
-    static std::filesystem::path build_relative_path(std::filesystem::path root,
+    inline std::filesystem::path build_relative_path(std::filesystem::path root,
         std::filesystem::path relative_path)
     {
         /* if client is requesting root server index.html */
@@ -19,7 +19,7 @@ namespace http_server
         return root / relative_path.relative_path();
     }
 
-    static std::expected<std::vector<std::byte>, http::ConnectionError>
+    inline std::expected<std::vector<std::byte>, http::ConnectionError>
     read_file_bytes(std::filesystem::path file_path)
     {
         /* read file */
@@ -49,7 +49,7 @@ namespace http_server
      * @param message the message to be converted to a string
      * @return the string version of the message
      */
-    static std::string serialize(const http::Response& message)
+    inline std::string serialize(const http::Response& message)
     {
         const auto code { http::code(message.status_line.status_code) };
         const auto detail { http::reason_phrase(message.status_line.status_code) };
@@ -77,7 +77,7 @@ namespace http_server
         return out;
     }
 
-    static std::expected<http::Response, http::HttpError> build_get(
+    inline std::expected<http::Response, http::HttpError> build_get(
     std::unique_ptr<http::Request> request, const std::filesystem::path& root)
     {
         /* create response start_line */
@@ -116,7 +116,7 @@ namespace http_server
         return response;
     }
 
-    static std::expected<std::unique_ptr<http::Request>, http::RequestError>
+    inline std::expected<std::unique_ptr<http::Request>, http::RequestError>
     get_request(Connection& connection)
     {
         Buffer buffer;
