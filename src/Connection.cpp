@@ -3,7 +3,6 @@
 //
 
 #include "../include/Connection.hpp"
-#include "../include/Socket.hpp"
 
 namespace http_server
 {
@@ -14,14 +13,14 @@ namespace http_server
      *
      * @param socket the socket that will accept the connection
      */
-    void Connection::accept(const Socket& socket)
+    void Connection::accept(const FileDescriptor& socket)
     {
         length = sizeof(address);
 
         /* accept the connection */
         const auto file_descriptor = http::system_error_handle(
             ::accept, "accept failed",
-            socket.get_file_descriptor().file_descriptor_,
+            socket.file_descriptor_,
             reinterpret_cast<sockaddr*>(&address),
             &length);
 
@@ -33,7 +32,7 @@ namespace http_server
             length, hostname, MAX_LINE,
             port, MAX_LINE, 0);
     }
-    
+
     /**
      * closes the Connections file descriptor
      */

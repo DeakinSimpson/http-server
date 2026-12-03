@@ -5,8 +5,6 @@ set(CMAKE_CXX_STANDARD 23)
 
 add_executable(http_server
         src/main.cpp
-        src/Socket.cpp
-        include/Socket.hpp
         include/Debug.hpp
         src/WebServer.cpp
         include/WebServer.hpp

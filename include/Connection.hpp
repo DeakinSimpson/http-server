@@ -5,9 +5,7 @@
 #pragma once
 #include <sys/socket.h>
 #include "SocketUtils.hpp"
-#include "Socket.hpp"
 #include "FileDescriptor.hpp"
-#include <memory>
 
 namespace http_server
 {
@@ -21,7 +19,7 @@ namespace http_server
     public:
         Connection() = default;
 
-        void accept(const Socket& socket);
+        void accept(const FileDescriptor& socket);
         void print_client_socket() const;
         void close();
         FileDescriptor& get_file_descriptor()
