@@ -11,7 +11,6 @@ add_executable(http_server
         include/SocketUtils.hpp
         src/Connection.cpp
         include/Connection.hpp
-        src/HTTP.cpp
         include/HTTP.hpp
         include/WebServerUtils.hpp
         src/FileDescriptor.cpp

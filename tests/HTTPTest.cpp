@@ -83,4 +83,14 @@ namespace tests
                 expected);
         }
     }
+
+    TEST(http_error, status_and_detail)
+    {
+        const auto result { http_server::http::http_error(
+            http_server::http::StatusCode::Bad_Request, "bad request") };
+
+        EXPECT_EQ(result.error().status, http_server::http::StatusCode::Bad_Request);
+        EXPECT_EQ(result.error().detail, "bad request");
+    }
+
 }
