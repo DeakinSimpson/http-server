@@ -252,7 +252,7 @@ namespace http
         std::string     reason_phrase;
     };
 
-    using Field = std::pair<std::string_view, std::string_view>;
+    using Field = std::pair<std::string, std::string>;
     using FieldLines = std::vector<Field>;
 
     struct Request
@@ -352,7 +352,7 @@ namespace http
         value = (first == std::string_view::npos) ? std::string_view{}
         : value.substr(first, last - first + 1);
 
-        return std::make_pair(field_name, value);
+        return std::make_pair(std::string(field_name), std::string(value));
     }
 }
 }
