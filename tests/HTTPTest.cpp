@@ -93,4 +93,11 @@ namespace tests
         EXPECT_EQ(result.error().detail, "bad request");
     }
 
+    TEST(http_error, status_no_detail)
+    {
+        const auto result { http_server::http::http_error(
+            http_server::http::StatusCode::Bad_Request) };
+
+        EXPECT_EQ(result.error().detail.size(), 0);
+    }
 }
