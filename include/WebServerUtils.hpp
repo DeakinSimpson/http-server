@@ -4,6 +4,8 @@
 
 #pragma once
 #include <filesystem>
+
+#include "BufferUtils.hpp"
 #include "FileDescriptor.hpp"
 
 namespace http_server
