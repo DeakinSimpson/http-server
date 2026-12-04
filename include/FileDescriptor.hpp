@@ -6,7 +6,6 @@
 #include <unistd.h>
 
 /* default variables */
-inline constexpr int BACKLOG_SIZE { 1024 };
 inline constexpr int MAX_LINE { 8192 }; /* 8kb */
 
 /* struct that represents a fd */

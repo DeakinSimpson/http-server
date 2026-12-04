@@ -11,6 +11,8 @@
 
 namespace http_server
 {
+    inline constexpr int BACKLOG_SIZE { 1024 };
+
     /**
      * this function handles the getnameinfo function by adding exception
      * checking around it.
