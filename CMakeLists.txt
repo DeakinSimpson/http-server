@@ -41,6 +41,8 @@ add_executable(engine_test
         include/FileDescriptor.hpp
         include/BufferUtils.hpp
         include/SystemUtils.hpp
+        include/Request.hpp
+        include/FileDescriptorError.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)

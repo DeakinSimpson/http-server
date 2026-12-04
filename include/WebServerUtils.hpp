@@ -7,6 +7,7 @@
 
 #include "BufferUtils.hpp"
 #include "FileDescriptor.hpp"
+#include "Request.hpp"
 
 namespace http_server
 {
@@ -139,7 +140,7 @@ namespace http_server
         return response;
     }
 
-    inline std::expected<std::unique_ptr<http::Request>, http::RequestError>
+    inline std::expected<std::unique_ptr<http::Request>, RequestError>
     get_request(Connection& connection)
     {
         Buffer buffer;

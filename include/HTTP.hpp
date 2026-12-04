@@ -8,7 +8,6 @@
 #include <string>
 #include <vector>
 #include <functional>
-#include "FileDescriptor.hpp"
 
 namespace http_server
 {
@@ -206,8 +205,6 @@ namespace http
     {
         return std::unexpected(HttpError{ status, std::move(detail) });
     }
-
-    using RequestError = std::variant<FileDescriptorError, HttpError>;
 
     struct RequestLine /* for client requests */
     {

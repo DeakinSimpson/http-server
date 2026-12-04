@@ -9,18 +9,14 @@
 #include <cerrno>
 #include <iostream>
 
+#include "FileDescriptorError.hpp"
+
 /* default variables */
 inline constexpr int BACKLOG_SIZE { 1024 };
 inline constexpr int MAX_LINE { 8192 }; /* 8kb */
 inline constexpr int BUFFER_SIZE { 32768 }; /* this is to match nginx */
 
 using Buffer = std::array<char, BUFFER_SIZE>;
-
-enum class FileDescriptorError
-{
-    Closed,
-    ReadError,
-};
 
 /* struct that represents a fd */
 struct FileDescriptor
