@@ -13,7 +13,6 @@ add_executable(http_server
         include/Connection.hpp
         include/HTTP.hpp
         include/WebServerUtils.hpp
-        src/FileDescriptor.cpp
 )
 
 include_directories(http_server PRIVATE include)

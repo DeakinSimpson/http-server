@@ -8,7 +8,6 @@
 #include <expected>
 #include <cerrno>
 #include <iostream>
-
 #include "FileDescriptorError.hpp"
 
 /* default variables */
