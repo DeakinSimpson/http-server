@@ -5,6 +5,9 @@
 #pragma once
 #include <array>
 #include <unistd.h>
+#include <expected>
+#include <cerrno>
+#include <iostream>
 
 /* default variables */
 inline constexpr int BACKLOG_SIZE { 1024 };

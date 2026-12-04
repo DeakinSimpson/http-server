@@ -4,6 +4,7 @@
 
 #pragma once
 #include "Connection.hpp"
+#include "SocketUtils.hpp"
 #include "HTTP.hpp"
 #include <filesystem>
 

@@ -3,8 +3,8 @@
 //
 
 #pragma once
+#include <optional>
 #include <sys/socket.h>
-#include "SocketUtils.hpp"
 #include "FileDescriptor.hpp"
 
 namespace http_server

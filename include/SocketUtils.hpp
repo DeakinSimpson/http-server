@@ -7,8 +7,6 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <cerrno>
-#include "HTTP.hpp"
-#include "FileDescriptor.hpp"
 #include "SystemUtils.hpp"
 
 namespace http_server

@@ -3,6 +3,8 @@
 //
 
 #include "../include/Connection.hpp"
+#include "SocketUtils.hpp"
+#include "SystemUtils.hpp"
 
 namespace http_server
 {
