@@ -6,12 +6,10 @@
 #include <iostream>
 #include <netdb.h>
 #include <unistd.h>
-#include <algorithm>
 #include <cerrno>
-#include <cstring>
-#include <expected>
 #include "HTTP.hpp"
 #include "FileDescriptor.hpp"
+#include "SystemUtils.hpp"
 
 namespace http_server
 {
@@ -34,7 +32,7 @@ namespace http_server
         char*               service,                size_t service_length,
         int                 flags)
     {
-        http::system_error_handle(getnameinfo, "getnameinfo failed",
+        system_error_handle(getnameinfo, "getnameinfo failed",
             socket_address, socket_address_length, host, host_length, service,
             service_length, flags);
     }
@@ -68,7 +66,7 @@ namespace http_server
     inline void setsockopt_safe(int socket, int level, int option_name,
                                 const void *option_value, socklen_t option_len)
     {
-        http::system_error_handle(setsockopt, "setsockopt failed",
+        system_error_handle(setsockopt, "setsockopt failed",
             socket, level, option_name, option_value, option_len);
     }
 
@@ -166,7 +164,7 @@ namespace http_server
             /* create socket descriptor */
             try
             {
-                listen_fd = http::system_error_handle(
+                listen_fd = system_error_handle(
                     &socket,
                     "socket failed",
                     address->ai_family,
@@ -215,25 +213,5 @@ namespace http_server
         }
 
         return listen_fd;
-    }
-
-    inline http::Response error_response(const http::HttpError& error)
-    {
-        std::cerr << "http error: " << error.detail << std::endl;
-        const auto code { http::code(error.status) };
-        const auto detail { error.detail };
-        const std::string json_body {
-            std::format(R"({{"status":{},"error":"{}"}})", code, detail)
-        };
-
-        http::Response message {};
-        message.status_line = http::StatusLine{ "HTTP/1.1", error.status, detail };
-        message.field_lines = { {"Content-Type", "application/json"} };
-
-        /* move the json body to the message body */
-        const auto* p { reinterpret_cast<const std::byte*>(json_body.data()) };
-        message.body.assign(p, p + json_body.size());
-
-        return message;
     }
 }

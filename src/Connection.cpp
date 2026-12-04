@@ -18,7 +18,7 @@ namespace http_server
         length = sizeof(address);
 
         /* accept the connection */
-        const auto file_descriptor = http::system_error_handle(
+        const auto file_descriptor = system_error_handle(
             ::accept, "accept failed",
             socket.file_descriptor_,
             reinterpret_cast<sockaddr*>(&address),

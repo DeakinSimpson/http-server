@@ -10,6 +10,26 @@
 
 namespace http_server
 {
+    inline http::Response error_response(const http::HttpError& error)
+    {
+        std::cerr << "http error: " << error.detail << std::endl;
+        const auto code { http::code(error.status) };
+        const auto detail { error.detail };
+        const std::string json_body {
+            std::format(R"({{"status":{},"error":"{}"}})", code, detail)
+        };
+
+        http::Response message {};
+        message.status_line = http::StatusLine{ "HTTP/1.1", error.status, detail };
+        message.field_lines = { {"Content-Type", "application/json"} };
+
+        /* move the json body to the message body */
+        const auto* p { reinterpret_cast<const std::byte*>(json_body.data()) };
+        message.body.assign(p, p + json_body.size());
+
+        return message;
+    }
+
     inline std::filesystem::path build_relative_path(std::filesystem::path root,
         std::filesystem::path relative_path)
     {

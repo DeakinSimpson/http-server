@@ -40,6 +40,7 @@ add_executable(engine_test
         tests/HTTPTest.cpp
         include/FileDescriptor.hpp
         include/BufferUtils.hpp
+        include/SystemUtils.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)
