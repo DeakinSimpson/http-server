@@ -6,7 +6,6 @@
 #include <filesystem>
 
 #include "BufferUtils.hpp"
-#include "FileDescriptor.hpp"
 #include "Request.hpp"
 
 namespace http_server
@@ -144,17 +143,19 @@ namespace http_server
     get_request(Connection& connection)
     {
         Buffer buffer;
+        BufferBytes buffer_bytes;
 
         /* read in request_line */
         auto line_num_bytes {
-            connection.get_file_descriptor().readline(buffer.data())
+            readline(connection.get_file_descriptor(), buffer,
+                buffer_bytes.data())
         };
         if (!line_num_bytes) { return std::unexpected(line_num_bytes.error()); }
-        line_num_bytes = trim_crlf(buffer.data(), *line_num_bytes);
+        line_num_bytes = trim_crlf(buffer_bytes.data(), *line_num_bytes);
 
         /* parse the request line */
         auto request_line { http::parse_request_line(
-                std::string_view(buffer.data(), *line_num_bytes))
+                std::string_view(buffer_bytes.data(), *line_num_bytes))
         };
         if (!request_line) { return std::unexpected(request_line.error()); }
 
@@ -163,15 +164,15 @@ namespace http_server
         while (true)
         {
             auto field_num_bytes {
-                connection.get_file_descriptor().readline(buffer.data())
-            };
+                readline(connection.get_file_descriptor(), buffer,
+                    buffer_bytes.data())            };
             if (!field_num_bytes) { return std::unexpected(field_num_bytes.error()); }
-            field_num_bytes = trim_crlf(buffer.data(), *field_num_bytes);
+            field_num_bytes = trim_crlf(buffer_bytes.data(), *field_num_bytes);
 
             if (*field_num_bytes == 0) break; /* end of headers */
 
             const auto field_line { http::parse_field_line(
-                std::string_view(buffer.data(), *field_num_bytes)) };
+                std::string_view(buffer_bytes.data(), *field_num_bytes)) };
 
             if (!field_line) { return std::unexpected(field_line.error()); }
 
