@@ -4,6 +4,8 @@
 
 #pragma once
 #include <cstddef>
+#include <expected>
+
 #include "FileDescriptor.hpp"
 #include "FileDescriptorError.hpp"
 #include "Buffer.hpp"
