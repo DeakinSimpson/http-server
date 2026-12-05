@@ -60,3 +60,20 @@ TEST(read, read_valid_fd)
     ASSERT_TRUE(num_bytes.has_value()); /* check std::expected */
     EXPECT_EQ(std::string_view(out, *num_bytes), "hello world");
 }
+
+TEST(read, read_closed_fd)
+{
+    int file_descriptors[2];
+    ASSERT_EQ(pipe(file_descriptors), 0);
+    FileDescriptor read_fd { file_descriptors[0] };
+
+    /* close write fd immediatly */
+    ::close(file_descriptors[1]);
+
+    Buffer buffer {};
+    char out[16] {};
+    const auto n { read(read_fd, buffer, out, 16) };
+
+    ASSERT_FALSE(n.has_value());
+    EXPECT_EQ(n.error(), FileDescriptorError::Closed);
+}
