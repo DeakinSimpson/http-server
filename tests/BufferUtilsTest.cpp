@@ -40,3 +40,23 @@ TEST(trim_crlf, trim_with_no_rn)
 
     EXPECT_EQ(result, input.size());
 }
+
+TEST(read, read_valid_fd)
+{
+    int file_descriptors[2];
+    ASSERT_EQ(pipe(file_descriptors), 0);
+    FileDescriptor read_fd { file_descriptors[0] };
+
+    /* write to fd[1] (write fd) */
+    ::write(file_descriptors[1], "hello world", 11);
+    ::close(file_descriptors[1]);
+
+    /* read from read_fd to out */
+    Buffer buffer {};
+    char out[16] {};
+    const auto num_bytes { read(read_fd, buffer, out, 16) };
+
+    /* check the buffer is what is expected */
+    ASSERT_TRUE(num_bytes.has_value()); /* check std::expected */
+    EXPECT_EQ(std::string_view(out, *num_bytes), "hello world");
+}
