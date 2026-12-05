@@ -74,7 +74,17 @@ TEST(read, read_closed_fd)
     EXPECT_EQ(n.error(), FileDescriptorError::Closed);
 }
 
-// TEST(readline, read_line_with_n)
-// {
-//     int file_descrit
-// }
+TEST(readline, read_line_with_n)
+{
+    FileDescriptorTest fd_test {};
+    const std::string msg { "hello\nworld" };
+
+    fd_test.send(msg);
+    fd_test.close_write_fd();
+
+    char out[16] {};
+    const auto n { readline(fd_test.get_read_fd(), fd_test.get_buffer(), out) };
+
+    ASSERT_TRUE(n.has_value());
+    EXPECT_EQ(std::string_view(out, *n), "hello\n");
+}
