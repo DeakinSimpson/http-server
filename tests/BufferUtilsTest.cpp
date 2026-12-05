@@ -4,6 +4,7 @@
 
 #include "gtest/gtest.h"
 #include "BufferUtils.hpp"
+#include "FileDescriptorTest.hpp"
 
 TEST(trim_crlf, trim_with_r_n)
 {
@@ -43,37 +44,37 @@ TEST(trim_crlf, trim_with_no_rn)
 
 TEST(read, read_valid_fd)
 {
-    int file_descriptors[2];
-    ASSERT_EQ(pipe(file_descriptors), 0);
-    FileDescriptor read_fd { file_descriptors[0] };
+    FileDescriptorTest fd_test {};
+    const std::string msg { "hello world" };
 
-    /* write to fd[1] (write fd) */
-    ::write(file_descriptors[1], "hello world", 11);
-    ::close(file_descriptors[1]);
+    fd_test.send(msg);
+    fd_test.close_write_fd();
 
-    /* read from read_fd to out */
-    Buffer buffer {};
     char out[16] {};
-    const auto num_bytes { read(read_fd, buffer, out, 16) };
+    const auto num_bytes {
+        read(fd_test.get_read_fd(), fd_test.get_buffer(), out, 16)
+    };
 
     /* check the buffer is what is expected */
     ASSERT_TRUE(num_bytes.has_value()); /* check std::expected */
-    EXPECT_EQ(std::string_view(out, *num_bytes), "hello world");
+    EXPECT_EQ(std::string_view(out, *num_bytes), msg);
 }
 
 TEST(read, read_closed_fd)
 {
-    int file_descriptors[2];
-    ASSERT_EQ(pipe(file_descriptors), 0);
-    FileDescriptor read_fd { file_descriptors[0] };
+    FileDescriptorTest fd_test {};
+    const std::string msg { "hello world" };
 
-    /* close write fd immediatly */
-    ::close(file_descriptors[1]);
+    fd_test.close_write_fd();
 
-    Buffer buffer {};
     char out[16] {};
-    const auto n { read(read_fd, buffer, out, 16) };
+    const auto n { read(fd_test.get_read_fd(), fd_test.get_buffer(), out, 16) };
 
     ASSERT_FALSE(n.has_value());
     EXPECT_EQ(n.error(), FileDescriptorError::Closed);
 }
+
+// TEST(readline, read_line_with_n)
+// {
+//     int file_descrit
+// }
