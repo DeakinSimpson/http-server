@@ -53,7 +53,7 @@ read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n)
                 std::cerr << "buffer read error: " << strerror(error_code)
                     << std::endl;
 
-                return std::unexpected(FileDescriptorError::ReadError);
+                return std::unexpected(FileDescriptorError::InterSysCall);
             }
         }
         else if (buffer.unread_bytes_count_ == 0) /* EOF */
@@ -133,8 +133,8 @@ readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer, size_t max_lengt
  * @param input_buffer_num_bytes the number of bytes being written
  * @return the number of bytes written (negative if error)
  */
-inline ssize_t write(FileDescriptor& fd, char* input_buffer,
-    std::size_t input_buffer_num_bytes)
+inline std::expected<std::size_t, FileDescriptorError> write(
+    FileDescriptor& fd, char* input_buffer, std::size_t input_buffer_num_bytes)
 {
     std::size_t remaining_bytes { input_buffer_num_bytes };
     ssize_t bytes_written {};
@@ -150,11 +150,11 @@ inline ssize_t write(FileDescriptor& fd, char* input_buffer,
             /* if sig interrupt, rewrite */
             if (errno == EINTR)
             {
-                return 0;
+                return std::unexpected(FileDescriptorError::InterSysCall);
             }
 
             /* otherwise fail */
-            return -1;
+            return std::unexpected(FileDescriptorError::ReadError);
         }
 
         /* decrement bytes */
@@ -163,5 +163,5 @@ inline ssize_t write(FileDescriptor& fd, char* input_buffer,
     }
 
     /* return bytes written */
-    return static_cast<ssize_t>(input_buffer_num_bytes);
+    return input_buffer_num_bytes;
 }
