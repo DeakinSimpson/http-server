@@ -8,5 +8,6 @@ enum class FileDescriptorError
 {
     Closed,
     ReadError,
+    WriteError,
     InterSysCall, /* interupted system call */
 };

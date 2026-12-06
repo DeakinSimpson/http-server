@@ -154,7 +154,7 @@ inline std::expected<std::size_t, FileDescriptorError> write(
             }
 
             /* otherwise fail */
-            return std::unexpected(FileDescriptorError::ReadError);
+            return std::unexpected(FileDescriptorError::WriteError);
         }
 
         /* decrement bytes */
