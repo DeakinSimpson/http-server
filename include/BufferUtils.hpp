@@ -128,7 +128,7 @@ readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer, size_t max_lengt
 
 /**
  *
- * @param file_descriptor the fd where the bytes will be writen too
+ * @param fd the fd where the bytes will be writen too
  * @param input_buffer the bytes that will be written to fd
  * @param input_buffer_num_bytes the number of bytes being written
  * @return the number of bytes written (negative if error)

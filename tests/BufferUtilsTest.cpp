@@ -88,3 +88,20 @@ TEST(readline, read_line_with_n)
     ASSERT_TRUE(n.has_value());
     EXPECT_EQ(std::string_view(out, *n), "hello\n");
 }
+
+TEST(write, valid_write)
+{
+    FileDescriptorTest fd_test {};
+    char msg[] { ("hello world") };
+
+    const auto result { write(fd_test.get_write_fd(), msg, sizeof(msg)) };
+    fd_test.close_write_fd();
+
+    char out[16];
+    const auto n { readline(fd_test.get_read_fd(), fd_test.get_buffer(), out) };
+
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result, sizeof(msg));
+    ASSERT_EQ(std::string_view(out, *n), std::string_view(msg, sizeof(msg)));
+}
