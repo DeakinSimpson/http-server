@@ -105,3 +105,15 @@ TEST(write, valid_write)
     ASSERT_EQ(result, sizeof(msg));
     ASSERT_EQ(std::string_view(out, *n), std::string_view(msg, sizeof(msg)));
 }
+
+TEST(write, write_to_closed_fd)
+{
+    FileDescriptorTest fd_test {};
+    char msg[] { "hello world" };
+
+    fd_test.close_write_fd();
+    const auto result { write(fd_test.get_write_fd(), msg, sizeof(msg)) };
+
+    ASSERT_TRUE(!result.has_value());
+    ASSERT_EQ(result.error(), FileDescriptorError::WriteError);
+}
