@@ -157,7 +157,6 @@ namespace tests
     TEST(parse_field_line, trailing_white_space)
     {
         using http_server::http::parse_field_line;
-        using http_server::http::StatusCode;
 
         constexpr std::string field_line { "key:value       " };
         const auto result { parse_field_line(field_line) };
@@ -165,5 +164,17 @@ namespace tests
         EXPECT_TRUE(result.has_value());
         EXPECT_EQ(result->first, "key");
         EXPECT_EQ(result->second, "value");
+    }
+
+    TEST(parse_field_line, multiple_colons)
+    {
+        using http_server::http::parse_field_line;
+
+        const std::string field_line { "key: value: second value" };
+        const auto result { parse_field_line(field_line) };
+
+        EXPECT_TRUE(result.has_value());
+        EXPECT_EQ(result->first, "key");
+        EXPECT_EQ(result->second, "value: second value");
     }
 }
