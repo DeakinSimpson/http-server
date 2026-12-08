@@ -14,30 +14,6 @@ namespace http_server
     inline constexpr int BACKLOG_SIZE { 1024 };
 
     /**
-     * this function handles the getnameinfo function by adding exception
-     * checking around it.
-     *
-     * @param socket_address client socket address that will read
-     * @param socket_address_length the length of the socket address
-     * @param host the host output
-     * @param host_length the max host name output
-     * @param service the service (port) output
-     * @param service_length the max length of the output
-     * @param flags any flags that will be set
-     */
-    inline void getnameinfo_safe(
-        const sockaddr*     socket_address,
-        socklen_t           socket_address_length,
-        char*               host,                   size_t host_length,
-        char*               service,                size_t service_length,
-        int                 flags)
-    {
-        system_error_handle(getnameinfo, "getnameinfo failed",
-            socket_address, socket_address_length, host, host_length, service,
-            service_length, flags);
-    }
-
-    /**
      * this function is primarily used for getting the sockets information,
      * when nullptr is passed into host, the information will be grabbed for
      * the servers own socket and can be used to open the file descriptor.

@@ -30,9 +30,10 @@ namespace http_server
         file_descriptor_.emplace(file_descriptor);
 
         /* get the clients info */
-        getnameinfo_safe(reinterpret_cast<sockaddr*>(&address),
-            length, hostname, MAX_LINE,
-            port, MAX_LINE, 0);
+        system_error_handle(getnameinfo, "getnameinfo failed",
+            reinterpret_cast<sockaddr*>(&address),
+            length, hostname, MAX_LINE, port,
+            MAX_LINE, 0);
     }
 
     /**
