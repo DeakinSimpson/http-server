@@ -267,7 +267,7 @@ namespace http
         /* if request line has more then 3 elements, drop */
         if (elements.size() != 3)
         {
-            return http_error(http::StatusCode::Bad_Request, "malformed headers");
+            return http_error(StatusCode::Bad_Request, "malformed headers");
         }
 
         /* get the method from the first element */

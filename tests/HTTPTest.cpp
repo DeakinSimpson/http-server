@@ -48,9 +48,12 @@ namespace tests
 
         for (const auto& test_case : test_cases)
         {
-            const auto result { http_server::http::parse_method(test_case).error() };
+            const auto result {
+                http_server::http::parse_method(test_case).error()
+            };
 
-            EXPECT_EQ(result.status, http_server::http::StatusCode::Bad_Request);
+            EXPECT_EQ(result.status,
+                http_server::http::StatusCode::Bad_Request);
             EXPECT_EQ(result.detail, "malformed header");
         }
     }
@@ -89,7 +92,8 @@ namespace tests
         const auto result { http_server::http::http_error(
             http_server::http::StatusCode::Bad_Request, "bad request") };
 
-        EXPECT_EQ(result.error().status, http_server::http::StatusCode::Bad_Request);
+        EXPECT_EQ(result.error().status,
+            http_server::http::StatusCode::Bad_Request);
         EXPECT_EQ(result.error().detail, "bad request");
     }
 
@@ -101,5 +105,65 @@ namespace tests
         EXPECT_EQ(result.error().detail.size(), 0);
     }
 
-        
+    TEST(parse_request_line, valid_request_line)
+    {
+        using http_server::http::parse_request_line;
+
+        std::string request_line { "GET / HTTP/1.1" };
+        const auto result { parse_request_line(request_line) };
+
+        EXPECT_TRUE(result.has_value());
+        EXPECT_EQ(result->method, http_server::http::Method::GET);
+        EXPECT_EQ(result->target, "/");
+        EXPECT_EQ(result->version, "HTTP/1.1");
+    }
+
+    TEST(parse_request_line, invalid_method)
+    {
+        using http_server::http::parse_request_line;
+
+        std::string request_line { "NULL / HTTP/1.1" };
+        const auto result { parse_request_line(request_line) };
+
+        EXPECT_FALSE(result.has_value());
+        EXPECT_EQ(result.error().status,
+            http_server::http::StatusCode::Bad_Request);
+    }
+
+    TEST(parse_field_line, valid_field_line)
+    {
+        using http_server::http::parse_field_line;
+
+        constexpr std::string field_line { "key:value" };
+        const auto result { parse_field_line(field_line) };
+
+        EXPECT_TRUE(result.has_value());
+        EXPECT_EQ(result->first, "key");
+        EXPECT_EQ(result->second, "value");
+    }
+
+    TEST(parse_field_line, leading_white_space)
+    {
+        using http_server::http::parse_field_line;
+
+        constexpr std::string field_line { " key: value" };
+        const auto result { parse_field_line(field_line) };
+
+        EXPECT_FALSE(result.has_value());
+        EXPECT_EQ(result.error().status,
+            http_server::http::StatusCode::Bad_Request);
+    }
+
+    TEST(parse_field_line, trailing_white_space)
+    {
+        using http_server::http::parse_field_line;
+        using http_server::http::StatusCode;
+
+        constexpr std::string field_line { "key:value       " };
+        const auto result { parse_field_line(field_line) };
+
+        EXPECT_TRUE(result.has_value());
+        EXPECT_EQ(result->first, "key");
+        EXPECT_EQ(result->second, "value");
+    }
 }
