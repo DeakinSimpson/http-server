@@ -11,7 +11,7 @@ inline constexpr int MAX_LINE { 8192 }; /* 8kb */
 /* struct that represents a fd */
 struct FileDescriptor
 {
-    int     file_descriptor_     {};
+    int file_descriptor_ {};
 
     explicit FileDescriptor(const int file_descriptor)
         : file_descriptor_ { file_descriptor }

@@ -45,6 +45,8 @@ add_executable(engine_test
         include/Buffer.hpp
         tests/BufferUtilsTest.cpp
         tests/FileDescriptorTest.hpp
+        include/Connection.hpp
+        src/Connection.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)

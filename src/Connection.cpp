@@ -25,7 +25,7 @@ namespace http_server
             socket.file_descriptor_,
             reinterpret_cast<sockaddr*>(&address),
             &length);
-
+        
         /* initialize io for reading */
         file_descriptor_.emplace(file_descriptor);
 
