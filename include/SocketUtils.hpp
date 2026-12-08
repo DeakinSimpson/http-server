@@ -37,28 +37,6 @@ namespace http_server
     }
 
     /**
-     * this function is a wrapper for setsockopt but handles errors
-     */
-    inline void setsockopt_safe(int socket, int level, int option_name,
-                                const void *option_value, socklen_t option_len)
-    {
-        system_error_handle(setsockopt, "setsockopt failed",
-            socket, level, option_name, option_value, option_len);
-    }
-
-    /**
-     * calls freeaddrinfo and sets the pointer to a nullptr so it is not accessed
-     * again later.
-     *
-     * @param addr_info the addressinfo that will be freed
-     */
-    inline void freeaddrinfo_safe(addrinfo* addr_info)
-    {
-        freeaddrinfo(addr_info);
-        addr_info = nullptr;
-    }
-
-    /**
      * prints the host and the socket of the addrinfo
      *
      * @param addr_info the addrinfo that will be printed
@@ -155,11 +133,8 @@ namespace http_server
             }
 
             /* remove "Adress already in use" error from bind */
-            setsockopt_safe(listen_fd,
-                SOL_SOCKET,
-                SO_REUSEADDR,
-                &opt_val,
-                sizeof(int));
+            system_error_handle(setsockopt, "setsockopt failed",
+                listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt_val, sizeof(int));
 
             /* bind the file descriptor to the address */
             if (bind_safe(listen_fd, address))
@@ -174,7 +149,8 @@ namespace http_server
         }
 
         /* clean up */
-        freeaddrinfo_safe(addr_list);
+        freeaddrinfo(addr_list);
+        addr_list = nullptr;
 
         /* no address worked */
         if (!address)
