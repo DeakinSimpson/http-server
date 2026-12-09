@@ -48,6 +48,7 @@ add_executable(engine_test
         include/Connection.hpp
         src/Connection.cpp
         tests/SocketUtilsTest.cpp
+        tests/SystemUtilsTest.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)
