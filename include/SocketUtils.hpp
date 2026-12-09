@@ -62,7 +62,7 @@ namespace http_server
      *
      * @param listen_fd the fd that will be listening
      * @param address the address that will be bound to (the hosts addr)
-     * @return true if the bind is successfull
+     * @return true if the bind is successful
      */
     inline bool bind_safe(int listen_fd, const addrinfo* address)
     {
