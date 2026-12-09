@@ -128,7 +128,6 @@ namespace http_server
 
             /* if bind fails, close descriptor and try next */
             std::cerr << "bind failed: " << strerror(errno) << '\n';
-            return -1;
         }
 
         /* clean up */
@@ -145,6 +144,7 @@ namespace http_server
         if (listen(listen_fd, BACKLOG_SIZE) < 0)
         {
             ::close(listen_fd);
+            return -1;
         }
 
         return listen_fd;
