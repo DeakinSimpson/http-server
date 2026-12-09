@@ -79,3 +79,8 @@ TEST(print_addrinfo, print_with_correct_format)
 
     ::freeaddrinfo(result);
 }
+
+TEST(open_listen_fd, non_numeric_port)
+{
+    EXPECT_THROW(http_server::open_listen_fd("not-a-port"), std::runtime_error);
+}
