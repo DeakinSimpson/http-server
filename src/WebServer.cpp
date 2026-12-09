@@ -39,12 +39,12 @@ namespace http_server
 
                 if (request.has_value())
                 {
-                    process_request(std::move(request.value()));
+                    process_request(std::move(request.value()), send_response);
                 }
                 else if (const auto* http = std::get_if<http::HttpError>(
                     &request.error()))
                 {
-                    send(error_response(*http));
+                    send_response(error_response(*http), connection_);
                 }
                 else
                 {
@@ -73,8 +73,12 @@ namespace http_server
      * based on its contents.
      *
      * @param request the request to be processed
+     * @param request_command
      */
-    void WebServer::process_request(std::unique_ptr<http::Request> request)
+    void WebServer::process_request(std::unique_ptr<http::Request> request,
+        const std::function<
+            void(const http::Response&, Connection&)
+        >& request_command)
     {
         /* get the response */
         std::expected<http::Response, http::HttpError> response;
@@ -88,17 +92,7 @@ namespace http_server
                 http::StatusCode::Not_Implemented, "method not supported");
         }
 
-        send(response ? *response : error_response(response.error()));
-    }
-
-    /**
-     * gets the message and serializes it to a std::string
-     *
-     * @param message the message to be sent to the client
-     */
-    void WebServer::send(const http::Response& message)
-    {
-        auto bytes { serialize(message) };
-        write(connection_.get_file_descriptor(), bytes.data(), bytes.size());
+        request_command(response ? *response : error_response(response.error()),
+            connection_);
     }
 }

@@ -186,4 +186,16 @@ namespace http_server
 
         return std::make_unique<http::Request>(std::move(request));
     }
+
+    /**
+     * gets the message and serializes it to a std::string
+     *
+     * @param message the message to be sent to the client
+     * @param connection the connection to write to
+     */
+    inline void send_response(const http::Response& message, Connection& connection)
+    {
+        auto bytes { serialize(message) };
+        write(connection.get_file_descriptor(), bytes.data(), bytes.size());
+    }
 }
