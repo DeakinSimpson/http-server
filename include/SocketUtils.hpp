@@ -58,24 +58,6 @@ namespace http_server
     }
 
     /**
-     * binds to the socket and to the file_descriptor
-     *
-     * @param listen_fd the fd that will be listening
-     * @param address the address that will be bound to (the hosts addr)
-     * @return true if the bind is successful
-     */
-    inline bool bind_safe(int listen_fd, const addrinfo* address)
-    {
-        if (bind(listen_fd, address->ai_addr, address->ai_addrlen) == 0)
-        {
-            return true;
-        }
-
-        std::cerr << "bind failed: " << strerror(errno) << '\n';
-        return false;
-    }
-
-    /**
      * this function gets the addrinfo of the host machine, this will likely be
      * a list of available addrinfos,
      *
@@ -137,7 +119,7 @@ namespace http_server
                 listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt_val, sizeof(int));
 
             /* bind the file descriptor to the address */
-            if (bind_safe(listen_fd, address))
+            if (bind(listen_fd, address->ai_addr, address->ai_addrlen) == 0)
             {
                 /* successfully bind*/
                 print_addrinfo(address);
@@ -145,6 +127,7 @@ namespace http_server
             }
 
             /* if bind fails, close descriptor and try next */
+            std::cerr << "bind failed: " << strerror(errno) << '\n';
             return -1;
         }
 
