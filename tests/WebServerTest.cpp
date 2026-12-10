@@ -3,6 +3,8 @@
 //
 
 #include "Request.hpp"
+#include "WebServer.hpp"
+#include "WebServerUtils.hpp"
 #include "gtest/gtest.h"
 
 using http_server::http::Request;
@@ -12,7 +14,7 @@ using http_server::http::Method;
 TEST(process_request, valid_request)
 {
     using http_server::http::Request;
-    const auto ptr {
+    auto ptr {
         std::make_unique<Request>(Request{
             RequestLine{
                 Method::GET,
@@ -24,5 +26,16 @@ TEST(process_request, valid_request)
         })
     };
 
-    
+    std::filesystem::path test_root { "./" };
+    http_server::Connection connection {};
+
+    testing::internal::CaptureStderr();
+    http_server::process_request(std::move(ptr), [](const http_server::http::Response&,
+        http_server::Connection&){
+        std::cerr << "lambda cerr" << std::endl;
+    }, test_root, connection);
+
+    const auto capture { testing::internal::GetCapturedStderr() };
+
+    EXPECT_NE(capture.find("lambda cerr"), std::string::npos);
 }

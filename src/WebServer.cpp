@@ -6,7 +6,6 @@
 
 #include "HTTP.hpp"
 #include <fstream>
-#include <sstream>
 #include <expected>
 #include <variant>
 #include "Connection.hpp"
@@ -39,7 +38,8 @@ namespace http_server
 
                 if (request.has_value())
                 {
-                    process_request(std::move(request.value()), send_response);
+                    process_request(std::move(request.value()), send_response,
+                        root_, connection_);
                 }
                 else if (const auto* http = std::get_if<http::HttpError>(
                     &request.error()))
@@ -66,33 +66,5 @@ namespace http_server
                 std::cerr << "close error: " << e.what() << '\n';
             }
         }
-    }
-
-    /**
-     * this function will take in a request then create a response or drop it
-     * based on its contents.
-     *
-     * @param request the request to be processed
-     * @param request_command
-     */
-    void WebServer::process_request(std::unique_ptr<http::Request> request,
-        const std::function<
-            void(const http::Response&, Connection&)
-        >& request_command)
-    {
-        /* get the response */
-        std::expected<http::Response, http::HttpError> response;
-        switch (request->request_line.method)
-        {
-        case http::Method::GET:
-            response = build_get(std::move(request), root_);
-            break;
-        default:
-            response = http_error(
-                http::StatusCode::Not_Implemented, "method not supported");
-        }
-
-        request_command(response ? *response : error_response(response.error()),
-            connection_);
     }
 }
