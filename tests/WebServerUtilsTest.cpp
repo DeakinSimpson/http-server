@@ -112,7 +112,26 @@ TEST(serialize, status_only)
                       "\r\n");
 }
 
+std::vector<std::byte> to_bytes(std::string_view s)
+{
+    std::vector<std::byte> bytes(s.size());
+    std::memcpy(bytes.data(), s.data(), s.size());
+    return bytes;
+}
+
 TEST(serialize, headers_and_body)
 {
+    using http_server::http::Response;
+    Response response {
+        {"HTTP/1.1", http_server::http::StatusCode::Ok, "OK"},
+        {},
+        {to_bytes("hello world!")}
+    };
 
+    const auto result { http_server::serialize(response) };
+    EXPECT_EQ(result, "HTTP/1.1 200 OK\r\n"
+                      "Content-Length: 12\r\n"
+                      "Connection: close\r\n"
+                      "\r\n"
+                      "hello world!");
 }
