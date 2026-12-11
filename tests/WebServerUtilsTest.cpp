@@ -95,3 +95,24 @@ TEST(read_file_bytes, missing_file_returns_error)
     ASSERT_FALSE(result.has_value());
     EXPECT_EQ(result.error(), FileDescriptorError::ReadError);
 }
+
+TEST(serialize, status_only)
+{
+    using http_server::http::Response;
+    Response response {
+        {"HTTP/1.1", http_server::http::StatusCode::Ok, "OK"},
+        {},
+        {}
+    };
+
+    const auto result { http_server::serialize(response) };
+    EXPECT_EQ(result, "HTTP/1.1 200 OK\r\n"
+                      "Content-Length: 0\r\n"
+                      "Connection: close\r\n"
+                      "\r\n");
+}
+
+TEST(serialize, headers_and_body)
+{
+
+}
