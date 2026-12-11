@@ -1,0 +1,97 @@
+//
+// Created by Deakin Simpson on 10/12/2026.
+//
+
+#include "Request.hpp"
+#include "WebServer.hpp"
+#include "WebServerUtils.hpp"
+#include "gtest/gtest.h"
+
+using http_server::http::Request;
+using http_server::http::RequestLine;
+using http_server::http::Method;
+
+TEST(process_request, valid_request)
+{
+    using http_server::http::Request;
+    auto ptr {
+        std::make_unique<Request>(Request{
+            RequestLine{
+                Method::GET,
+                "/",
+                "HTTP/1.1"
+            },
+            {},
+            {}
+        })
+    };
+
+    std::filesystem::path test_root { "./" };
+    http_server::Connection connection {};
+
+    testing::internal::CaptureStderr();
+    http_server::process_request(std::move(ptr), [](const http_server::http::Response&,
+        http_server::Connection&){
+        std::cerr << "lambda cerr" << std::endl;
+    }, test_root, connection);
+
+    const auto capture { testing::internal::GetCapturedStderr() };
+
+    EXPECT_NE(capture.find("lambda cerr"), std::string::npos);
+}
+
+TEST(error_response, valid_error)
+{
+    const http_server::http::HttpError error {
+        http_server::http::StatusCode::Ok,
+        "details"
+    };
+
+    const auto response { http_server::error_response(error) };
+
+    EXPECT_EQ(response.status_line.status_code,
+        http_server::http::StatusCode::Ok);
+    std::cerr << "version: " << response.status_line.version << std::endl;
+    EXPECT_EQ(response.status_line.version, "HTTP/1.1");
+    EXPECT_EQ(response.status_line.reason_phrase, "details");
+}
+
+namespace fs = std::filesystem;
+
+TEST(read_file_bytes, reads_exact_contents)
+{
+    const fs::path path = fs::temp_directory_path() / "read_file_bytes_test.bin";
+    const std::vector<std::byte> expected {
+        std::byte{0x00}, std::byte{0x41}, std::byte{0xFF}, std::byte{0x0D}, std::byte{0x0A}
+    };
+    {
+        std::ofstream out { path, std::ios::binary };
+        out.write(reinterpret_cast<const char*>(expected.data()), expected.size());
+    }
+
+    const auto result = http_server::read_file_bytes(path);
+    fs::remove(path);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(*result, expected);
+}
+
+TEST(read_file_bytes, empty_file_gives_empty_vector)
+{
+    const fs::path path = fs::temp_directory_path() / "read_file_bytes_empty.bin";
+    { std::ofstream out { path }; }
+
+    const auto result = http_server::read_file_bytes(path);
+    fs::remove(path);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_TRUE(result->empty());
+}
+
+TEST(read_file_bytes, missing_file_returns_error)
+{
+    const auto result = http_server::read_file_bytes("/this/file/does/not/exist");
+
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), FileDescriptorError::ReadError);
+}

@@ -49,7 +49,7 @@ add_executable(engine_test
         src/Connection.cpp
         tests/SocketUtilsTest.cpp
         tests/SystemUtilsTest.cpp
-        tests/WebServerTest.cpp
+        tests/WebServerUtilsTest.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)
