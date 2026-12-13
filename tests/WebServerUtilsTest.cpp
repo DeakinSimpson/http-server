@@ -135,3 +135,37 @@ TEST(serialize, headers_and_body)
                       "\r\n"
                       "hello world!");
 }
+
+TEST(build_get, valid_request)
+{
+    using http_server::http::Request;
+
+    /* create temp file */
+    const fs::path root { fs::temp_directory_path() / "build_get_root" };
+    fs::create_directories(root);
+
+    /* write to temp file */
+    std::ofstream out { root / "test.txt", std::ios::binary };
+    out << "hello world!";
+
+    /* flush output so text does not sit in buffer */
+    out.flush();
+
+    /* build make ptr */
+    auto ptr { std::make_unique<Request>(Request{
+        {Method::GET, "test.txt", "HTTP/1.1"},
+        {},
+        {}
+    })};
+
+    /* build get result */
+    const auto result { http_server::build_get(std::move(ptr), root) };
+
+    /* remove temp file (cleanup) */
+    fs::remove_all(root);
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result->status_line.status_code, http_server::http::StatusCode::Ok);
+    ASSERT_EQ(result->body, to_bytes("hello world!"));
+}
+
