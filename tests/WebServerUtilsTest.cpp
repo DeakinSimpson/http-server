@@ -169,3 +169,27 @@ TEST(build_get, valid_request)
     ASSERT_EQ(result->body, to_bytes("hello world!"));
 }
 
+TEST(build_get, missing_file)
+{
+    using http_server::http::Request;
+
+    /* create temp file path */
+    const fs::path root { fs::temp_directory_path() / "build_get_root" };
+    fs::create_directories(root);
+
+    /* build make ptr */
+    auto ptr { std::make_unique<Request>(Request{
+        {Method::GET, "test.txt", "HTTP/1.1"},
+        {},
+        {}
+    })};
+
+    /* build get result */
+    const auto result { http_server::build_get(std::move(ptr), root) };
+
+    /* remove temp directory (cleanup) */
+    fs::remove_all(root);
+
+    ASSERT_FALSE(result.has_value());
+    ASSERT_EQ(result.error().status, http_server::http::StatusCode::Not_Found);
+}
