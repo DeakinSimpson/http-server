@@ -29,6 +29,8 @@ TEST(system_error_handle, throws_on_system_error)
         system_error_handle([](){
             errno = -1; return -1;
         }, "lamda failed");
+
+        FAIL();
     } catch (const std::system_error& e)
     {
         EXPECT_EQ(e.code().value(), -1);
