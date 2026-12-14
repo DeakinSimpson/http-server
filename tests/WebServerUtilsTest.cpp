@@ -201,7 +201,11 @@ TEST(send_response, writes_serialized_response)
 
     /* create a linked read and write fd, set connection to write fd */
     tests::FileDescriptorTest fd_test;
-    Connection connection { fd_test.get_write_fd().file_descriptor_ };
+
+    /**
+     * dup() creates a copy of the file descriptor
+     */
+    Connection connection { ::dup(fd_test.get_write_fd().file_descriptor_) };
 
     /* create a response */
     http_server::http::Response response {};
@@ -223,4 +227,25 @@ TEST(send_response, writes_serialized_response)
 
     ASSERT_EQ(n, static_cast<ssize_t>(expected.size()));
     EXPECT_EQ(received, expected);
+}
+
+TEST(get_request, parse_request_line_and_headers)
+{
+    /* create linked fds */
+    tests::FileDescriptorTest fds;
+
+    /* link connection to the read end of the fds */
+    http_server::Connection connection {
+        ::dup(fds.get_read_fd().file_descriptor_)
+    };
+
+    fds.send("GET /index.html HTTP/1.1\r\nHost: localhost\r\n\r\n");
+    fds.close_write_fd();
+
+    const auto result { http_server::get_request(connection) };
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value()->request_line.target, "/index.html");
+    ASSERT_EQ(result.value()->request_line.version, "HTTP/1.1");
+    ASSERT_EQ(result.value()->request_line.method, Method::GET);
 }
