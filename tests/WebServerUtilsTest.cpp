@@ -2,6 +2,7 @@
 // Created by Deakin Simpson on 10/12/2026.
 //
 
+#include "FileDescriptorTest.hpp"
 #include "Request.hpp"
 #include "WebServer.hpp"
 #include "WebServerUtils.hpp"
@@ -192,4 +193,34 @@ TEST(build_get, missing_file)
 
     ASSERT_FALSE(result.has_value());
     ASSERT_EQ(result.error().status, http_server::http::StatusCode::Not_Found);
+}
+
+TEST(send_response, writes_serialized_response)
+{
+    using http_server::Connection;
+
+    /* create a linked read and write fd, set connection to write fd */
+    tests::FileDescriptorTest fd_test;
+    Connection connection { fd_test.get_write_fd().file_descriptor_ };
+
+    /* create a response */
+    http_server::http::Response response {};
+    response.status_line = { "HTTP/1.1", http_server::http::StatusCode::Ok, "OK" };
+    response.body = to_bytes("hello");
+
+    /* send response via connection */
+    http_server::send_response(response, connection);
+
+    /* create the expected received response serialized */
+    const std::string expected { http_server::serialize(response) };
+
+    /* create received string and set fully to null char */
+    std::string received(expected.size(), '\0');
+
+    /* read from read_fd into received */
+    const auto n { ::read(fd_test.get_read_fd().file_descriptor_,
+        received.data(), received.size()) };
+
+    ASSERT_EQ(n, static_cast<ssize_t>(expected.size()));
+    EXPECT_EQ(received, expected);
 }

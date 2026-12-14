@@ -196,7 +196,8 @@ namespace http_server
      * @param message the message to be sent to the client
      * @param connection the connection to write to
      */
-    inline void send_response(const http::Response& message, Connection& connection)
+    inline void send_response(const http::Response& message,
+        Connection& connection)
     {
         auto bytes { serialize(message) };
         write(connection.get_file_descriptor(), bytes.data(), bytes.size());

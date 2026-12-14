@@ -18,6 +18,7 @@ namespace http_server
         std::optional<FileDescriptor>   file_descriptor_;
     public:
         Connection() = default;
+        explicit Connection(int fd) { file_descriptor_.emplace(fd); }
 
         void accept(const FileDescriptor& socket);
         void print_client_socket() const;
