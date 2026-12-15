@@ -26,7 +26,5 @@ namespace http_server
         }
 
         void start();
-        void process_request(std::unique_ptr<http::Request> request,
-            const std::function<void(const http::Response&, Connection&)>&);
     };
 }
