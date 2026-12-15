@@ -8,6 +8,7 @@
 
 #include "Connection.hpp"
 #include "FileDescriptor.hpp"
+#include "FileDescriptorTest.hpp"
 #include "SocketUtils.hpp"
 #include "gtest/gtest.h"
 
@@ -64,4 +65,11 @@ TEST(accept, gives_working_socket)
         buf, 4), 4);
 
     EXPECT_EQ(std::string_view(buf, 4), "ping");
+}
+
+TEST(accept, throws_on_bad_socket)
+{
+    tests::FileDescriptorTest fds {};
+    http_server::Connection connection;
+    EXPECT_THROW(connection.accept(fds.get_read_fd()), std::system_error);
 }
