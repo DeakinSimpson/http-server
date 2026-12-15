@@ -6,6 +6,11 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 
+#include "Connection.hpp"
+#include "FileDescriptor.hpp"
+#include "SocketUtils.hpp"
+#include "gtest/gtest.h"
+
 /* connects client to listening socket via 127.0.0.1 (loopback) */
 static int connect_to(int listen_fd)
 {
@@ -38,4 +43,25 @@ static int connect_to(int listen_fd)
     }
 
     return fd;
+}
+
+TEST(accept, gives_working_socket)
+{
+    /* open fd on loopback */
+    FileDescriptor listener { http_server::open_listen_fd("0") };
+    ASSERT_GE(listener.file_descriptor_, 0);
+
+    /* create lister fd that is set to the listeners fd */
+    FileDescriptor client { connect_to(listener.file_descriptor_) };
+    ASSERT_GE(client.file_descriptor_, 0);
+
+    http_server::Connection connection {};
+    ASSERT_NO_THROW(connection.accept(listener));
+
+    ASSERT_EQ(::write(client.file_descriptor_, "ping", 4), 4);
+    char buf[4] {};
+    ASSERT_EQ(::read(connection.get_file_descriptor().file_descriptor_,
+        buf, 4), 4);
+
+    EXPECT_EQ(std::string_view(buf, 4), "ping");
 }
