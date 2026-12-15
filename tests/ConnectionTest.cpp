@@ -33,7 +33,7 @@ static int connect_to(int listen_fd)
             htonl(INADDR_LOOPBACK);
     }
 
-    /* bind the fd to the socket */
+    /* create client socket */
     const int fd { ::socket(addr.ss_family, SOCK_STREAM, 0) };
 
     /* connect the fd to the socket ( close if fail ) */

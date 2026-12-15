@@ -55,5 +55,15 @@ add_executable(engine_test
 target_include_directories(engine_test PRIVATE include)
 target_link_libraries(engine_test gtest_main)
 
+target_compile_options(engine_test PRIVATE
+        -Wall -Wextra -Wpedantic
+        -fsanitize=address,undefined
+        -fno-omit-frame-pointer
+)
+target_link_options(engine_test PRIVATE
+        -fsanitize=address,undefined
+)
+
 enable_testing()
 include(GoogleTest)
+gtest_discover_tests(engine_test)

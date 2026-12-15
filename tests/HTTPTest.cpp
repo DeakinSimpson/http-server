@@ -60,29 +60,24 @@ namespace tests
 
     TEST(get_buffer_elements, returns_valid_results)
     {
-        struct Test
-        {
-            std::string_view buffer;
-            std::size_t buffer_size;
-        };
         struct TestCase
         {
-            Test input;
+            std::string_view input;
             std::vector<std::string_view> expected;
         };
 
         const TestCase test_cases[]
         {
-            {{"GET / HTTP/1.1", 14}, {"GET", "/", "HTTP/1.1"}},
-            {{"     GET      /     HTTP/1.1   ", 42}, {"GET", "/", "HTTP/1.1"}},
-            {{"", 0}, {}},
-            {{" ", 1}, {}}
+            {{"GET / HTTP/1.1"}, {"GET", "/", "HTTP/1.1"}},
+            {{"     GET      /     HTTP/1.1   "}, {"GET", "/", "HTTP/1.1"}},
+            {{""}, {}},
+            {{" "}, {}}
         };
 
         for (const auto& [input, expected] : test_cases)
         {
             EXPECT_EQ(
-                http_server::get_buffer_elements(input.buffer, input.buffer_size),
+                http_server::get_buffer_elements(input, input.size()),
                 expected);
         }
     }
