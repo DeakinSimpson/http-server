@@ -5,6 +5,7 @@
 #pragma once
 #include <cstddef>
 #include <expected>
+#include <cstring>
 
 #include "FileDescriptor.hpp"
 #include "FileDescriptorError.hpp"

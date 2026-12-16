@@ -69,3 +69,6 @@ Testing/
 
 # remove .idea
 .idea
+
+# remove devcontainer
+.devcontainer/

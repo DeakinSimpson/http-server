@@ -3,8 +3,10 @@
 //
 
 #pragma once
+#include <cstring>
 #include <iostream>
 #include <system_error>
+#include <functional>
 
 template <typename F, typename... Args>
 auto system_error_handle(F&& func,
@@ -23,7 +25,7 @@ auto system_error_handle(F&& func,
     if (status == -1)
     {
         const int error_code { errno };
-        std::cerr << error_msg << ": " << strerror(error_code) << '\n';
+        std::cerr << error_msg << ": " << std::strerror(error_code) << '\n';
 
         throw std::system_error(
             error_code,

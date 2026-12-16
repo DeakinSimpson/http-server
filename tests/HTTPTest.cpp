@@ -129,7 +129,7 @@ namespace tests
     {
         using http_server::http::parse_field_line;
 
-        constexpr std::string field_line { "key:value" };
+        const std::string field_line { "key:value" };
         const auto result { parse_field_line(field_line) };
 
         EXPECT_TRUE(result.has_value());
@@ -141,7 +141,7 @@ namespace tests
     {
         using http_server::http::parse_field_line;
 
-        constexpr std::string field_line { " key: value" };
+        const std::string field_line { " key: value" };
         const auto result { parse_field_line(field_line) };
 
         EXPECT_FALSE(result.has_value());
@@ -153,7 +153,7 @@ namespace tests
     {
         using http_server::http::parse_field_line;
 
-        constexpr std::string field_line { "key:value       " };
+        const std::string field_line { "key:value       " };
         const auto result { parse_field_line(field_line) };
 
         EXPECT_TRUE(result.has_value());
