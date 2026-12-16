@@ -13,6 +13,8 @@ add_executable(http_server
         include/Connection.hpp
         include/HTTP.hpp
         include/WebServerUtils.hpp
+        src/Poller.cpp
+        include/Poller.hpp
 )
 
 include_directories(http_server PRIVATE include)
@@ -50,6 +52,8 @@ add_executable(engine_test
         tests/SocketUtilsTest.cpp
         tests/SystemUtilsTest.cpp
         tests/WebServerUtilsTest.cpp
+        src/Poller.cpp
+        include/Poller.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)
