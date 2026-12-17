@@ -20,8 +20,22 @@ namespace http_server
      * prints the clients socket data, this is retrieved when connection is
      * accepted in Connection::accept.
      */
-    void Connection::print_client_socket() const
+    void Connection::print_client_socket()
     {
+        sockaddr_storage address {};
+        socklen_t        length  { sizeof(address) };
+        system_error_handle(getpeername, "getpeername failed",
+            file_descriptor_->file_descriptor_,
+            reinterpret_cast<sockaddr*>(&address),
+            &length);
+
+        char hostname[MAX_LINE] {};
+        char port[MAX_LINE]     {};
+        system_error_handle(getnameinfo, "getnameinfo failed",
+            reinterpret_cast<sockaddr*>(&address),
+            length, hostname, MAX_LINE, port,
+            MAX_LINE, 0);
+
         std::cout << "Accepted Connection from (" << hostname;
         std::cout << ", " << port << ")" << '\n';
     }
