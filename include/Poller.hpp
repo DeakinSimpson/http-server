@@ -36,7 +36,6 @@ namespace http_server
             }
         }
 
-        /* TODO: change to return something different */
         bool insert(const int fd)
         {
             /* check if the fd is valid */
@@ -72,8 +71,8 @@ namespace http_server
         bool remove(const int fd)
         {
             const auto it { connections_.find(fd) };
-            if (it == connections_.end()) { return false; }
-            connections_.erase(fd);
+            if (it == connections_.end())
+                return false;
 
             const auto res { epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, nullptr) };
             connections_.erase(it);

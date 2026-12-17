@@ -31,3 +31,21 @@ TEST(insert, add_same_fd_fails)
     EXPECT_TRUE(poller.insert(fds.get_read_fd().file_descriptor_));
     EXPECT_FALSE(poller.insert(fds.get_read_fd().file_descriptor_));
 }
+
+TEST(remove, remove_valid_connection)
+{
+    tests::FileDescriptorTest fds {};
+    http_server::Poller poller {};
+
+    ASSERT_TRUE(poller.insert(fds.get_read_fd().file_descriptor_));
+
+    EXPECT_TRUE(poller.remove(fds.get_read_fd().file_descriptor_));
+}
+
+TEST(remove, remove_invalid_connection_fails)
+{
+    tests::FileDescriptorTest fds {};
+    http_server::Poller poller {};
+
+    EXPECT_FALSE(poller.remove(-1));
+}
