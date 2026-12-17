@@ -24,7 +24,7 @@ namespace http_server
         {
             try
             {
-                connection_ = Connection{accept_con(socket_)};
+                connection_ = Connection{accept(socket_)};
             }
             catch (const std::exception& e)
             {

@@ -7,6 +7,7 @@
 #include <sys/socket.h>
 
 #include "Connection.hpp"
+#include "ConnectionUtils.hpp"
 #include "FileDescriptor.hpp"
 #include "FileDescriptorTest.hpp"
 #include "SocketUtils.hpp"
@@ -56,8 +57,9 @@ TEST(accept, gives_working_socket)
     FileDescriptor client { connect_to(listener.file_descriptor_) };
     ASSERT_GE(client.file_descriptor_, 0);
 
-    http_server::Connection connection {};
-    ASSERT_NO_THROW(connection.accept(listener));
+    int fd { -1 };
+    ASSERT_NO_THROW(fd = http_server::accept(listener));
+    http_server::Connection connection { fd };
 
     ASSERT_EQ(::write(client.file_descriptor_, "ping", 4), 4);
     char buf[4] {};
@@ -71,5 +73,5 @@ TEST(accept, throws_on_bad_socket)
 {
     tests::FileDescriptorTest fds {};
     http_server::Connection connection;
-    EXPECT_THROW(connection.accept(fds.get_read_fd()), std::system_error);
+    EXPECT_THROW(http_server::accept(fds.get_read_fd()), std::system_error);
 }
