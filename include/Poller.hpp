@@ -6,7 +6,6 @@
 #include <iostream>
 #include <sys/epoll.h>
 #include <unordered_map>
-#include <fcntl.h>
 
 #include "Connection.hpp"
 #include "ErrorUtil.hpp"
@@ -62,6 +61,18 @@ namespace http_server
 
             /* add fd and connection to connections */
             connections_.insert({fd, Connection{ fd }});
+        }
+
+        bool remove(const int fd)
+        {
+            const auto it { connections_.find(fd) };
+            if (it == connections_.end()) { return false; }
+            connections_.erase(fd);
+
+            const auto res { epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, nullptr) };
+            connections_.erase(it);
+
+            return res == 0;
         }
     };
 }
