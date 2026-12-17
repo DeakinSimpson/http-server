@@ -6,7 +6,7 @@
 #include "Poller.hpp"
 #include "gtest/gtest.h"
 
-TEST(Poller, add_valid_fd_succeeds)
+TEST(add, add_valid_fd_succeeds)
 {
     tests::FileDescriptorTest fds {};
     http_server::Poller poller {};
@@ -14,11 +14,20 @@ TEST(Poller, add_valid_fd_succeeds)
     EXPECT_TRUE(poller.add(fds.get_read_fd().file_descriptor_));
 }
 
-TEST(Poller, add_invalid_fd_fails)
+TEST(add, add_invalid_fd_fails)
 {
     tests::FileDescriptorTest fds {};
     http_server::Poller poller {};
 
     fds.close_write_fd();
     EXPECT_FALSE(poller.add(fds.get_write_fd().file_descriptor_));
+}
+
+TEST(add, add_same_fd_fails)
+{
+    tests::FileDescriptorTest fds {};
+    http_server::Poller poller {};
+
+    EXPECT_TRUE(poller.add(fds.get_read_fd().file_descriptor_));
+    EXPECT_FALSE(poller.add(fds.get_read_fd().file_descriptor_));
 }
