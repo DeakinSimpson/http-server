@@ -37,7 +37,7 @@ namespace http_server
         }
 
         /* TODO: change to return something different */
-        bool add(const int fd)
+        bool insert(const int fd)
         {
             /* check if the fd is valid */
             if (fd < 0)
