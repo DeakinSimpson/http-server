@@ -8,7 +8,6 @@
 #include <unordered_map>
 
 #include "Connection.hpp"
-#include "ErrorUtil.hpp"
 
 static std::size_t DEFAULT_CONNECTION_CAPACITY { 1024 };
 
@@ -38,29 +37,36 @@ namespace http_server
         }
 
         /* TODO: change to return something different */
-        void add(const int fd)
+        bool add(const int fd)
         {
-            /* check that the fd isnt already in the list */
-            if (connections_.contains(fd))
-                cerr_throw<std::runtime_error>("Poller already contains fd");
-
             /* check if the fd is valid */
-            if (fd == -1)
-                cerr_throw<std::runtime_error>("Cant add bad fd to Poller");
+            if (fd < 0)
+            {
+                std::cerr << "Poller::add: bad fd\n";
+                return false;
+            }
+
+            /* try to insert into connectinos */
+            const auto [it, inserted] { connections_.try_emplace(fd, fd) };
+            if (!inserted)
+            {
+                std::cerr << "Poller::add: fd already added\n";
+                return false;
+            }
 
             epoll_event ev;
             ev.events = EPOLLIN;
             ev.data.fd = fd;
 
-            /* add to epoll */
-            const auto res { epoll_ctl(epoll_fd_, EPOLL_CTL_ADD,
-                fd, &ev) };
+            if (epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, fd, &ev) == -1)
+            {
+                const int err { errno };
+                connections_.erase(it);
+                std::cerr << "Poller::add: failed to add to epoll\n";
+                return false;
+            }
 
-            if (res < 0)
-                cerr_throw<std::runtime_error>("failed to add fd to epoll");
-
-            /* add fd and connection to connections */
-            connections_.insert({fd, Connection{ fd }});
+            return true;
         }
 
         bool remove(const int fd)
