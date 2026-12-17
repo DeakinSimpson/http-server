@@ -56,6 +56,7 @@ add_executable(engine_test
         include/Poller.hpp
         include/ConnectionUtils.hpp
         tests/PollerTest.cpp
+        include/ErrorUtil.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)
