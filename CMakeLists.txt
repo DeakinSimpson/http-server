@@ -54,6 +54,7 @@ add_executable(engine_test
         tests/WebServerUtilsTest.cpp
         src/Poller.cpp
         include/Poller.hpp
+        include/ConnectionUtils.hpp
 
 )
 target_include_directories(engine_test PRIVATE include)

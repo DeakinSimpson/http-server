@@ -10,6 +10,7 @@
 #include <variant>
 #include "Connection.hpp"
 #include "WebServerUtils.hpp"
+#include "ConnectionUtils.hpp"
 
 namespace http_server
 {
@@ -23,7 +24,7 @@ namespace http_server
         {
             try
             {
-                connection_.accept(socket_);
+                connection_ = Connection{accept_con(socket_)};
             }
             catch (const std::exception& e)
             {
