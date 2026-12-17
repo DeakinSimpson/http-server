@@ -30,6 +30,14 @@ namespace http_server
             connections_.reserve(connection_reserve_capacity);
         }
 
+        ~Poller()
+        {
+            if (epoll_fd_ != -1)
+            {
+                close(epoll_fd_);
+            }
+        }
+
         /* TODO: change to return something different */
         void add(const int fd)
         {
@@ -38,11 +46,11 @@ namespace http_server
                 cerr_throw<std::runtime_error>("Poller already contains fd");
 
             /* check if the fd is valid */
-            if (fd == -1 || fcntl(fd, F_GETFD) == -1)
+            if (fd == -1)
                 cerr_throw<std::runtime_error>("Cant add bad fd to Poller");
 
             epoll_event ev;
-            ev.events = EPOLLIN | EPOLLOUT;
+            ev.events = EPOLLIN;
             ev.data.fd = fd;
 
             /* add to epoll */
