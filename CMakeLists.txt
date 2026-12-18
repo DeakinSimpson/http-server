@@ -61,6 +61,7 @@ add_executable(engine_test
         include/ErrorUtil.hpp
         src/BufferUtils.cpp
         src/HTTP.cpp
+        src/SocketUtils.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)
