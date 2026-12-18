@@ -17,6 +17,7 @@ add_executable(http_server
         include/Poller.hpp
         src/BufferUtils.cpp
         src/HTTP.cpp
+        src/WebServerUtils.cpp
 )
 
 include_directories(http_server PRIVATE include)
@@ -62,6 +63,7 @@ add_executable(engine_test
         src/BufferUtils.cpp
         src/HTTP.cpp
         src/SocketUtils.cpp
+        src/WebServerUtils.cpp
 
 )
 target_include_directories(engine_test PRIVATE include)
