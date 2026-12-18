@@ -49,7 +49,6 @@ set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(engine_test
-        src/main.cpp
         include/Buffer.hpp
         include/BufferUtils.hpp
         include/Connection.hpp
