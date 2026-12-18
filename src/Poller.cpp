@@ -3,10 +3,9 @@
 //
 
 #include "../include/Poller.hpp"
-static std::size_t DEFAULT_CONNECTION_CAPACITY { 1024 };
 
 http_server::Poller::Poller(const std::size_t
-    connection_reserve_capacity = DEFAULT_CONNECTION_CAPACITY)
+    connection_reserve_capacity)
 {
     epoll_fd_ = epoll_create1(0); /* 0 - no flags */
     if (epoll_fd_ < 0)

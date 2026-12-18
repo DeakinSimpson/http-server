@@ -6,7 +6,7 @@
 
 namespace http_server
 {
-    inline http::Response error_response(const http::HttpError& error)
+    http::Response error_response(const http::HttpError& error)
     {
         std::cerr << "http error: " << error.detail << std::endl;
         const auto code { http::code(error.status) };
@@ -26,7 +26,7 @@ namespace http_server
         return message;
     }
 
-    inline std::filesystem::path build_relative_path(std::filesystem::path root,
+    std::filesystem::path build_relative_path(std::filesystem::path root,
         std::filesystem::path relative_path)
     {
         /* if client is requesting root server index.html */
@@ -38,7 +38,7 @@ namespace http_server
         return root / relative_path.relative_path();
     }
 
-    inline std::expected<std::vector<std::byte>, FileDescriptorError>
+    std::expected<std::vector<std::byte>, FileDescriptorError>
     read_file_bytes(std::filesystem::path file_path)
     {
         /* read file */
@@ -62,7 +62,7 @@ namespace http_server
         return std::move(bytes);
     }
 
-    inline std::string serialize(const http::Response& message)
+    std::string serialize(const http::Response& message)
     {
         const auto code { http::code(message.status_line.status_code) };
         const auto detail { http::reason_phrase(message.status_line.status_code) };
@@ -90,7 +90,7 @@ namespace http_server
         return out;
     }
 
-    inline std::expected<http::Response, http::HttpError> build_get(
+    std::expected<http::Response, http::HttpError> build_get(
     std::unique_ptr<http::Request> request, const std::filesystem::path& root)
     {
         /* create response start_line */
@@ -129,7 +129,7 @@ namespace http_server
         return response;
     }
 
-    inline std::expected<std::unique_ptr<http::Request>, RequestError>
+    std::expected<std::unique_ptr<http::Request>, RequestError>
     get_request(Connection& connection)
     {
         Buffer buffer;
@@ -177,14 +177,14 @@ namespace http_server
         return std::make_unique<http::Request>(std::move(request));
     }
 
-    inline void send_response(const http::Response& message,
+    void send_response(const http::Response& message,
         Connection& connection)
     {
         auto bytes { serialize(message) };
         write(connection.get_file_descriptor(), bytes.data(), bytes.size());
     }
 
-    inline void process_request(std::unique_ptr<http::Request> request,
+        void process_request(std::unique_ptr<http::Request> request,
         const std::function<
             void(const http::Response&, Connection&)
         >& request_command, std::filesystem::path& root,

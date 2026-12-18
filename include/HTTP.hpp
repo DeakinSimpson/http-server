@@ -19,8 +19,8 @@ namespace http_server
      * @param bytes number of bytes until end of line
      * @return a vector of elements retrieved from the line
      */
-    inline std::vector<std::string_view> get_buffer_elements(
-        std::string_view buffer, const std::size_t bytes);
+    std::vector<std::string_view> get_buffer_elements(
+        std::string_view buffer, std::size_t bytes);
 
 namespace http
 {
@@ -101,7 +101,70 @@ namespace http
      * @param status input status
      * @return reason phase assosiated with the status
      */
-    constexpr std::string_view reason_phrase(const StatusCode status);
+    constexpr std::string_view reason_phrase(const StatusCode status)
+    {
+        switch (status)
+        {
+            /* 1xx - Informational */
+        case StatusCode::Continue:               return "Continue";
+        case StatusCode::Switching_Protocols:    return "Switching Protocols";
+
+            /* 2xx - Success */
+        case StatusCode::Ok:                     return "OK";
+        case StatusCode::Created:                return "Created";
+        case StatusCode::Accepted:               return "Accepted";
+        case StatusCode::Non_Authoritative_Info: return "Non-Authoritative Information";
+        case StatusCode::No_Content:             return "No Content";
+        case StatusCode::Reset_Connection:       return "Reset Content";
+        case StatusCode::Partial_Content:        return "Partial Content";
+
+            /* 3xx - Redirection */
+        case StatusCode::Multiple_Choices:       return "Multiple Choices";
+        case StatusCode::Moved_Permanently:      return "Moved Permanently";
+        case StatusCode::Found:                  return "Found";
+        case StatusCode::See_Other:              return "See Other";
+        case StatusCode::Not_Modified:           return "Not Modified";
+        case StatusCode::Use_Proxy:              return "Use Proxy";
+        case StatusCode::Unused_306:             return "Unused";
+        case StatusCode::Temporary_Redirection:  return "Temporary Redirect";
+        case StatusCode::Permanent_Redirection:  return "Permanent Redirect";
+
+            /* 4xx - Client Error */
+        case StatusCode::Bad_Request:            return "Bad Request";
+        case StatusCode::Unauthorized:           return "Unauthorized";
+        case StatusCode::Payment_Required:       return "Payment Required";
+        case StatusCode::Forbidden:              return "Forbidden";
+        case StatusCode::Not_Found:              return "Not Found";
+        case StatusCode::Method_Not_Allowed:     return "Method Not Allowed";
+        case StatusCode::Not_Acceptable:         return "Not Acceptable";
+        case StatusCode::Proxy_Auth_Required:    return "Proxy Authentication Required";
+        case StatusCode::Request_Timeout:        return "Request Timeout";
+        case StatusCode::Conflict:               return "Conflict";
+        case StatusCode::Gone:                   return "Gone";
+        case StatusCode::Length_Required:        return "Length Required";
+        case StatusCode::Precondition_Failed:    return "Precondition Failed";
+        case StatusCode::Content_Too_Large:      return "Content Too Large";
+        case StatusCode::URI_Too_Long:           return "URI Too Long";
+        case StatusCode::Unsupported_Media_Type: return "Unsupported Media Type";
+        case StatusCode::Range_Not_Satisfiable:  return "Range Not Satisfiable";
+        case StatusCode::Expectation_Failed:     return "Expectation Failed";
+        case StatusCode::Unused_418:             return "Unused";
+        case StatusCode::Misdirected_Request:    return "Misdirected Request";
+        case StatusCode::Unprocessable_Content:  return "Unprocessable Content";
+        case StatusCode::Upgrade_Required:       return "Upgrade Required";
+
+            /* 5xx - Server Error */
+        case StatusCode::Internal_Server_Error:  return "Internal Server Error";
+        case StatusCode::Not_Implemented:        return "Not Implemented";
+        case StatusCode::Bad_Gateway:            return "Bad Gateway";
+        case StatusCode::Service_Unavailable:    return "Service Unavailable";
+        case StatusCode::Gateway_Timeout:        return "Gateway Timeout";
+        case StatusCode::HTTP_Version_Not_Supp:  return "HTTP Version Not Supported";
+        }
+
+        /* only reachable if someone casts an int that isn't in the enum */
+        return "Unknown";
+    }
 
     struct HttpError
     {
@@ -168,10 +231,10 @@ namespace http
         return http_error(http::StatusCode::Bad_Request, "malformed header");
     }
 
-    inline std::expected<RequestLine, HttpError> parse_request_line(
+    std::expected<RequestLine, HttpError> parse_request_line(
         std::string_view line);
 
-    inline std::expected<Field, HttpError> parse_field_line(
+    std::expected<Field, HttpError> parse_field_line(
         std::string_view line);
 }
 }

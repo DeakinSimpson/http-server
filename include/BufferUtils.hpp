@@ -16,7 +16,7 @@
  * @param length the length of the bytes in the buffer
  * @return the new length of bytes in the buffer
  */
-inline std::size_t trim_crlf(char* buffer, size_t length);
+std::size_t trim_crlf(char* buffer, size_t length);
 
 /**
  * reads n bytes from data.file_descriptor to user_buffer
@@ -25,7 +25,7 @@ inline std::size_t trim_crlf(char* buffer, size_t length);
  * @param n the number of bytes that will be read from the fd buffer
  * @return the number of bytes read (-1 if read error)
  */
-inline std::expected<std::size_t, FileDescriptorError>
+std::expected<std::size_t, FileDescriptorError>
 read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n);
 
 /**
@@ -37,7 +37,7 @@ read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n);
  * @param max_length the max length the line can be
  * @return the number of bytes in the line
  */
-inline std::expected<std::size_t, FileDescriptorError>
+std::expected<std::size_t, FileDescriptorError>
 readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer,
     size_t max_length = MAX_LINE);
 
@@ -48,5 +48,5 @@ readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer,
  * @param input_buffer_num_bytes the number of bytes being written
  * @return the number of bytes written (negative if error)
  */
-inline std::expected<std::size_t, FileDescriptorError> write(
+std::expected<std::size_t, FileDescriptorError> write(
     FileDescriptor& fd, char* input_buffer, std::size_t input_buffer_num_bytes);

@@ -5,9 +5,10 @@
 #include "BufferUtils.hpp"
 
 #include <cerrno>
+#include <cstring>
 #include <iostream>
 
-inline std::size_t trim_crlf(char* buffer, size_t length)
+std::size_t trim_crlf(char* buffer, size_t length)
 {
     /* remove /r/n from the end of the http line */
     while (length > 0 && (buffer[length - 1] == '\n'
@@ -20,7 +21,7 @@ inline std::size_t trim_crlf(char* buffer, size_t length)
     return length;
 }
 
-inline std::expected<std::size_t, FileDescriptorError>
+std::expected<std::size_t, FileDescriptorError>
 read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n)
 {
     while (buffer.unread_bytes_count_ <= 0) /* fill the buffer */
@@ -33,7 +34,7 @@ read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n)
             const int error_code { errno };
             if (error_code != EINTR)
             {
-                std::cerr << "buffer read error: " << strerror(error_code)
+                std::cerr << "buffer read error: " << std::strerror(error_code)
                     << std::endl;
 
                 return std::unexpected(FileDescriptorError::InterSysCall);
@@ -61,8 +62,8 @@ read(FileDescriptor& fd, Buffer& buffer, char* output_buffer, const size_t n)
     return bytes_read;
 }
 
-inline std::expected<std::size_t, FileDescriptorError>
-readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer, size_t max_length = MAX_LINE)
+std::expected<std::size_t, FileDescriptorError>
+readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer, size_t max_length)
 {
 
     size_t                                          i;
@@ -100,7 +101,7 @@ readline(FileDescriptor& fd, Buffer& buffer, char* user_buffer, size_t max_lengt
     return i - 1;
 }
 
-inline std::expected<std::size_t, FileDescriptorError> write(
+std::expected<std::size_t, FileDescriptorError> write(
     FileDescriptor& fd, char* input_buffer, std::size_t input_buffer_num_bytes)
 {
     std::size_t remaining_bytes { input_buffer_num_bytes };

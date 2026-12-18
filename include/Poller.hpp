@@ -9,7 +9,7 @@
 
 #include "Connection.hpp"
 
-
+static std::size_t DEFAULT_CONNECTION_CAPACITY { 1024 };
 
 namespace http_server
 {
@@ -21,7 +21,7 @@ namespace http_server
         int epoll_fd_ {};
         Connections connections_ {};
     public:
-        Poller(const std::size_t connection_reserve_capacity);
+        Poller(const std::size_t connection_reserve_capacity = DEFAULT_CONNECTION_CAPACITY);
         ~Poller();
 
         bool insert(const int fd);

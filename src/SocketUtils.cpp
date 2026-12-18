@@ -6,7 +6,7 @@
 
 namespace http_server
 {
-    inline void getaddrinfo_safe(const char* host, const char* service,
+    void getaddrinfo_safe(const char* host, const char* service,
                                      const addrinfo* hints, addrinfo** result)
     {
         if (const int status = getaddrinfo(host, service, hints, result);
@@ -19,7 +19,7 @@ namespace http_server
         }
     }
 
-    inline void print_addrinfo(const addrinfo* addr_info)
+    void print_addrinfo(const addrinfo* addr_info)
     {
         char host[NI_MAXHOST];
         char service[NI_MAXSERV];
@@ -35,7 +35,7 @@ namespace http_server
         }
     }
 
-    inline int open_listen_fd(const char* port)
+    int open_listen_fd(const char* port)
     {
         addrinfo                        hints {};
         addrinfo*                       addr_list;

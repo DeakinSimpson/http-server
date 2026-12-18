@@ -23,7 +23,7 @@ namespace http_server
      * @param hints any hints that will be used when getting the addrinfo
      * @param result where the result will be stored
      */
-    inline void getaddrinfo_safe(const char* host, const char* service,
+    void getaddrinfo_safe(const char* host, const char* service,
                                  const addrinfo* hints, addrinfo** result);
 
     /**
@@ -31,7 +31,7 @@ namespace http_server
      *
      * @param addr_info the addrinfo that will be printed
      */
-    inline void print_addrinfo(const addrinfo* addr_info);
+    void print_addrinfo(const addrinfo* addr_info);
 
     /**
      * this function gets the addrinfo of the host machine, this will likely be
@@ -52,5 +52,5 @@ namespace http_server
      * @param port the port that the file descriptor will be listening on
      * @return the file desciptor, -1 if fails
      */
-    inline int open_listen_fd(const char* port);
+    int open_listen_fd(const char* port);
 }

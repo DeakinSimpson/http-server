@@ -9,9 +9,9 @@
 #include <vector>
 
 
-namespace http_server::http
+namespace http_server
 {
-    inline std::vector<std::string_view> http_server::get_buffer_elements(
+    std::vector<std::string_view> get_buffer_elements(
             std::string_view buffer, const std::size_t bytes)
     {
         std::size_t i { 0 };
@@ -41,132 +41,70 @@ namespace http_server::http
         return result;
     }
 
-    constexpr std::string_view reason_phrase(const StatusCode status)
+    namespace http
     {
-        switch (status)
+        std::expected<RequestLine, HttpError> parse_request_line(
+            const std::string_view line)
         {
-            /* 1xx - Informational */
-        case StatusCode::Continue:               return "Continue";
-        case StatusCode::Switching_Protocols:    return "Switching Protocols";
+            const auto elements { get_buffer_elements(line, line.size()) };
 
-            /* 2xx - Success */
-        case StatusCode::Ok:                     return "OK";
-        case StatusCode::Created:                return "Created";
-        case StatusCode::Accepted:               return "Accepted";
-        case StatusCode::Non_Authoritative_Info: return "Non-Authoritative Information";
-        case StatusCode::No_Content:             return "No Content";
-        case StatusCode::Reset_Connection:       return "Reset Content";
-        case StatusCode::Partial_Content:        return "Partial Content";
+            /* if request line has more then 3 elements, drop */
+            if (elements.size() != 3)
+            {
+                return http_error(StatusCode::Bad_Request, "malformed headers");
+            }
 
-            /* 3xx - Redirection */
-        case StatusCode::Multiple_Choices:       return "Multiple Choices";
-        case StatusCode::Moved_Permanently:      return "Moved Permanently";
-        case StatusCode::Found:                  return "Found";
-        case StatusCode::See_Other:              return "See Other";
-        case StatusCode::Not_Modified:           return "Not Modified";
-        case StatusCode::Use_Proxy:              return "Use Proxy";
-        case StatusCode::Unused_306:             return "Unused";
-        case StatusCode::Temporary_Redirection:  return "Temporary Redirect";
-        case StatusCode::Permanent_Redirection:  return "Permanent Redirect";
+            /* get the method from the first element */
+            const auto method { parse_method(elements[0]) };
 
-            /* 4xx - Client Error */
-        case StatusCode::Bad_Request:            return "Bad Request";
-        case StatusCode::Unauthorized:           return "Unauthorized";
-        case StatusCode::Payment_Required:       return "Payment Required";
-        case StatusCode::Forbidden:              return "Forbidden";
-        case StatusCode::Not_Found:              return "Not Found";
-        case StatusCode::Method_Not_Allowed:     return "Method Not Allowed";
-        case StatusCode::Not_Acceptable:         return "Not Acceptable";
-        case StatusCode::Proxy_Auth_Required:    return "Proxy Authentication Required";
-        case StatusCode::Request_Timeout:        return "Request Timeout";
-        case StatusCode::Conflict:               return "Conflict";
-        case StatusCode::Gone:                   return "Gone";
-        case StatusCode::Length_Required:        return "Length Required";
-        case StatusCode::Precondition_Failed:    return "Precondition Failed";
-        case StatusCode::Content_Too_Large:      return "Content Too Large";
-        case StatusCode::URI_Too_Long:           return "URI Too Long";
-        case StatusCode::Unsupported_Media_Type: return "Unsupported Media Type";
-        case StatusCode::Range_Not_Satisfiable:  return "Range Not Satisfiable";
-        case StatusCode::Expectation_Failed:     return "Expectation Failed";
-        case StatusCode::Unused_418:             return "Unused";
-        case StatusCode::Misdirected_Request:    return "Misdirected Request";
-        case StatusCode::Unprocessable_Content:  return "Unprocessable Content";
-        case StatusCode::Upgrade_Required:       return "Upgrade Required";
+            /* was the method given a valid method? */
+            if (!method.has_value())
+            {
+                return std::unexpected(method.error());
+            }
 
-            /* 5xx - Server Error */
-        case StatusCode::Internal_Server_Error:  return "Internal Server Error";
-        case StatusCode::Not_Implemented:        return "Not Implemented";
-        case StatusCode::Bad_Gateway:            return "Bad Gateway";
-        case StatusCode::Service_Unavailable:    return "Service Unavailable";
-        case StatusCode::Gateway_Timeout:        return "Gateway Timeout";
-        case StatusCode::HTTP_Version_Not_Supp:  return "HTTP Version Not Supported";
+            /* return the http::RequestLine */
+            return http::RequestLine {
+                method.value(),
+                std::string(elements[1]),
+                std::string(elements[2])
+            };
         }
 
-        /* only reachable if someone casts an int that isn't in the enum */
-        return "Unknown";
-    }
-
-    inline std::expected<RequestLine, HttpError> parse_request_line(
-        const std::string_view line)
-    {
-        const auto elements { get_buffer_elements(line, line.size()) };
-
-        /* if request line has more then 3 elements, drop */
-        if (elements.size() != 3)
+        std::expected<Field, HttpError> parse_field_line(
+            const std::string_view line)
         {
-            return http_error(StatusCode::Bad_Request, "malformed headers");
+            const auto colon { line.find(':') };
+
+            /* if unable to find colon, or no field-name */
+            if (colon == std::string_view::npos || colon == 0)
+            {
+                return http_error(StatusCode::Bad_Request, "malformed header");
+            }
+
+            /* get the field-name (everything before colon) */
+            std::string_view field_name { line.substr(0, colon) };
+
+            /* if field_name contains whitespaces, error */
+            if (field_name.find_first_of(" \t") != std::string_view::npos)
+            {
+                return http_error(StatusCode::Bad_Request, "malformed header");
+            }
+
+            /* get value after the name */
+            std::string_view value { line.substr(colon + 1) };
+
+            /* find first character that is not whitespace */
+            const auto first { value.find_first_not_of(" \t") };
+
+            /* find the last character that is not a whitespace */
+            const auto last  { value.find_last_not_of(" \t") };
+
+            /* if the first value is end of string, return empty */
+            value = (first == std::string_view::npos) ? std::string_view{}
+            : value.substr(first, last - first + 1);
+
+            return std::make_pair(std::string(field_name), std::string(value));
         }
-
-        /* get the method from the first element */
-        const auto method { parse_method(elements[0]) };
-
-        /* was the method given a valid method? */
-        if (!method.has_value())
-        {
-            return std::unexpected(method.error());
-        }
-
-        /* return the http::RequestLine */
-        return http::RequestLine {
-            method.value(),
-            std::string(elements[1]),
-            std::string(elements[2])
-        };
-    }
-
-    inline std::expected<Field, HttpError> parse_field_line(
-        const std::string_view line)
-    {
-        const auto colon { line.find(':') };
-
-        /* if unable to find colon, or no field-name */
-        if (colon == std::string_view::npos || colon == 0)
-        {
-            return http_error(StatusCode::Bad_Request, "malformed header");
-        }
-
-        /* get the field-name (everything before colon) */
-        std::string_view field_name { line.substr(0, colon) };
-
-        /* if field_name contains whitespaces, error */
-        if (field_name.find_first_of(" \t") != std::string_view::npos)
-        {
-            return http_error(StatusCode::Bad_Request, "malformed header");
-        }
-
-        /* get value after the name */
-        std::string_view value { line.substr(colon + 1) };
-
-        /* find first character that is not whitespace */
-        const auto first { value.find_first_not_of(" \t") };
-
-        /* find the last character that is not a whitespace */
-        const auto last  { value.find_last_not_of(" \t") };
-
-        /* if the first value is end of string, return empty */
-        value = (first == std::string_view::npos) ? std::string_view{}
-        : value.substr(first, last - first + 1);
-
-        return std::make_pair(std::string(field_name), std::string(value));
     }
 }

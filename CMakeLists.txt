@@ -4,20 +4,29 @@ project(http_server)
 set(CMAKE_CXX_STANDARD 23)
 
 add_executable(http_server
-        src/main.cpp
-        include/Debug.hpp
-        src/WebServer.cpp
-        include/WebServer.hpp
-        include/SocketUtils.hpp
-        src/Connection.cpp
-        include/Connection.hpp
-        include/HTTP.hpp
-        include/WebServerUtils.hpp
-        src/Poller.cpp
-        include/Poller.hpp
-        src/BufferUtils.cpp
-        src/HTTP.cpp
-        src/WebServerUtils.cpp
+    src/main.cpp
+    include/Buffer.hpp
+    include/BufferUtils.hpp
+    include/Connection.hpp
+    include/ConnectionUtils.hpp
+    include/Debug.hpp
+    include/ErrorUtil.hpp
+    include/FileDescriptor.hpp
+    include/FileDescriptorError.hpp
+    include/HTTP.hpp
+    include/Poller.hpp
+    include/Request.hpp
+    include/SocketUtils.hpp
+    include/SystemUtils.hpp
+    include/WebServer.hpp
+    include/WebServerUtils.hpp
+    src/BufferUtils.cpp
+    src/Connection.cpp
+    src/HTTP.cpp
+    src/Poller.cpp
+    src/SocketUtils.cpp
+    src/WebServer.cpp
+    src/WebServerUtils.cpp
 )
 
 include_directories(http_server PRIVATE include)
@@ -40,31 +49,37 @@ set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(engine_test
-        tests/ConnectionTest.cpp
-        tests/HTTPTest.cpp
-        include/FileDescriptor.hpp
-        include/BufferUtils.hpp
-        include/SystemUtils.hpp
-        include/Request.hpp
-        include/FileDescriptorError.hpp
+        src/main.cpp
         include/Buffer.hpp
-        tests/BufferUtilsTest.cpp
-        tests/FileDescriptorTest.hpp
+        include/BufferUtils.hpp
         include/Connection.hpp
+        include/ConnectionUtils.hpp
+        include/Debug.hpp
+        include/ErrorUtil.hpp
+        include/FileDescriptor.hpp
+        include/FileDescriptorError.hpp
+        include/HTTP.hpp
+        include/Poller.hpp
+        include/Request.hpp
+        include/SocketUtils.hpp
+        include/SystemUtils.hpp
+        include/WebServer.hpp
+        include/WebServerUtils.hpp
+        src/BufferUtils.cpp
         src/Connection.cpp
+        src/HTTP.cpp
+        src/Poller.cpp
+        src/SocketUtils.cpp
+        src/WebServer.cpp
+        src/WebServerUtils.cpp
+        tests/BufferUtilsTest.cpp
+        tests/ConnectionTest.cpp
+        tests/FileDescriptorTest.hpp
+        tests/HTTPTest.cpp
+        tests/PollerTest.cpp
         tests/SocketUtilsTest.cpp
         tests/SystemUtilsTest.cpp
         tests/WebServerUtilsTest.cpp
-        src/Poller.cpp
-        include/Poller.hpp
-        include/ConnectionUtils.hpp
-        tests/PollerTest.cpp
-        include/ErrorUtil.hpp
-        src/BufferUtils.cpp
-        src/HTTP.cpp
-        src/SocketUtils.cpp
-        src/WebServerUtils.cpp
-
 )
 target_include_directories(engine_test PRIVATE include)
 target_link_libraries(engine_test gtest_main)
